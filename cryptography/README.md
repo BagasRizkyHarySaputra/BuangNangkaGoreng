@@ -14,3 +14,6 @@ Tunggu publikasi GitHub Pages.
 
 Materi tambahan adalah latihan umum, bukan bocoran soal final. Rekaman workshop
 utuh belum bisa diperiksa. Contoh kode memakai data dan key latihan lokal.
+
+## Hands-on 50 soal
+Buka `hands-on/index.html` untuk bank soal. Ada 36 latihan RSA/matematika terkait dan 14 latihan encoding, cipher klasik, AES, serta hash. Base source code dan solver untuk setiap latihan tersedia di `hands-on/scripts/`; gunakan Python 3.9+ (sebagian latihan memerlukan `cryptography`). Semua 50 solver telah diuji dengan data lokal; konsep cryptanalysis lanjutan memakai angka toy/identitas matematika tanpa target eksternal.
