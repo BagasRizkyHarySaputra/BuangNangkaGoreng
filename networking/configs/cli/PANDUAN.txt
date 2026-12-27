@@ -1,0 +1,50 @@
+# Mode CLI & konfigurasi dasar
+
+Pahami prompt IOS, hostname, password console dan penyimpanan.
+
+TOPOLOGI
+PC / console ── [R1]
+
+TABEL IP
+—
+
+LANGKAH
+1. Klik router → tab CLI. Tekan Enter jika diminta.
+2. Masuk privileged mode dengan enable, lalu configure terminal.
+3. Salin blok dasar berikut (tanpa prompt). Ketik password lab yang kamu tentukan sendiri jika diperlukan.
+4. Simpan dan periksa konfigurasi. Ketika muncul Destination filename [startup-config]?, tekan Enter.
+
+=== R1 · konfigurasi dasar ===
+CATATAN: Password contoh hanya untuk simulasi. Ganti pada praktik nyata.
+enable
+configure terminal
+hostname R1
+no ip domain-lookup
+enable secret LabEnable-2026!
+line console 0
+ password LabConsole-2026!
+ login
+ logging synchronous
+ exit
+end
+copy running-config startup-config
+
+=== Navigasi IOS ===
+enable
+configure terminal
+interface gigabitEthernet0/0
+ exit
+end
+show ip interface brief
+show running-config
+
+VERIFIKASI
+show running-config
+show startup-config
+show ip interface brief
+HASIL: Prompt berubah R1; konfigurasi running-config disalin ke startup-config.
+
+JIKA GAGAL
+% Invalid input detected: periksa mode prompt, nama interface dan sintaks.
+Jika salah mode: exit mundur satu tingkat, end langsung kembali ke #.
+Tekan Tab untuk melengkapi command dan ? untuk bantuan sesuai mode.

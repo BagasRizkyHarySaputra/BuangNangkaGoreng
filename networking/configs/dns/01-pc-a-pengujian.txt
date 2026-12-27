@@ -1,0 +1,4 @@
+ipconfig /all
+ping 192.168.10.5
+ping lab.example
+nslookup lab.example

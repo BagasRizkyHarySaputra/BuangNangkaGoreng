@@ -1,0 +1,7 @@
+enable
+conf t
+interface fa0/1
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+end

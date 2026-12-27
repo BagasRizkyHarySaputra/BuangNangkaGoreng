@@ -1,0 +1,6 @@
+enable
+conf t
+interface s0/0/0
+ ip address 10.0.0.2 255.255.255.252
+ no shutdown
+end

@@ -1,0 +1,6 @@
+enable
+conf t
+hostname R1
+ip domain-name lab.example
+username admin privilege 15 secret LabOnly-2026!
+crypto key generate rsa

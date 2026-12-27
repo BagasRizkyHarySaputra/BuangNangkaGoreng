@@ -1,0 +1,56 @@
+# Inter-VLAN: multilayer switch
+
+Routing menggunakan SVI di Catalyst 3560/3650.
+
+TOPOLOGI
+PC-A VLAN10 ─ Fa0/1 [MLS 3560] Fa0/2 ─ PC-B VLAN20
+
+TABEL IP
+MLS | VLAN10 | 192.168.10.1 | /24 | —
+MLS | VLAN20 | 192.168.20.1 | /24 | —
+PC-A | Fa0/1 | 192.168.10.10 | /24 | 192.168.10.1
+PC-B | Fa0/2 | 192.168.20.10 | /24 | 192.168.20.1
+
+LANGKAH
+1. Gunakan multilayer switch 3560 (bukan 2960). Cabling dan IP PC sesuai tabel.
+2. Buat VLAN/access port dan SVI. Aktifkan ip routing.
+
+=== MLS · konfigurasi ===
+enable
+conf t
+hostname MLS
+ip routing
+vlan 10
+ name SISWA
+exit
+vlan 20
+ name GURU
+exit
+interface fa0/1
+ switchport mode access
+ switchport access vlan 10
+exit
+interface fa0/2
+ switchport mode access
+ switchport access vlan 20
+exit
+interface vlan 10
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+exit
+interface vlan 20
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+end
+copy running-config startup-config
+
+VERIFIKASI
+show ip interface brief
+show ip route
+show vlan brief
+PC-A: ping 192.168.20.10
+HASIL: Kedua SVI up/up dan kedua network directly connected.
+
+JIKA GAGAL
+SVI butuh port aktif di VLAN tersebut.
+2960 umumnya tidak mendukung ip routing seperti 3560.

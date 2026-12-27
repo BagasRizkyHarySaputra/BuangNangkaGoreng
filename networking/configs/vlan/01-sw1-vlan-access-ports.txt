@@ -1,0 +1,19 @@
+enable
+conf t
+hostname SW1
+vlan 10
+ name SISWA
+exit
+vlan 20
+ name GURU
+exit
+interface range fa0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+exit
+interface range fa0/3 - 4
+ switchport mode access
+ switchport access vlan 20
+exit
+end
+copy running-config startup-config

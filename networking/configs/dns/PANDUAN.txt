@@ -1,0 +1,34 @@
+# DNS, HTTP & server Packet Tracer
+
+Konfigurasi layanan Server-PT melalui GUI, lalu uji dari PC.
+
+TOPOLOGI
+PC-A ── SW1 ── Server-PT
+
+TABEL IP
+Server | Fa0 | 192.168.10.5 | /24 | —
+PC-A | Fa0 | 192.168.10.10 | /24 | —
+
+LANGKAH
+1. Sambungkan PC dan Server-PT ke satu switch. Server → Desktop → IP Configuration: isi 192.168.10.5/24.
+2. Server → Services → DNS → On. Tambahkan record A: lab.example, address 192.168.10.5 → Add.
+3. Server → Services → HTTP → On. Bisa edit index.html untuk halaman uji.
+4. PC → Desktop → IP Configuration: isi 192.168.10.10/24 dan DNS server 192.168.10.5. Gateway kosong untuk satu LAN.
+5. PC → Desktop → Web Browser → http://lab.example.
+
+=== PC-A · pengujian ===
+CATATAN: nslookup bila tersedia di versi Packet Tracer.
+ipconfig /all
+ping 192.168.10.5
+ping lab.example
+nslookup lab.example
+
+VERIFIKASI
+Web browser: http://192.168.10.5
+Web browser: http://lab.example
+HASIL: Nama lab.example resolve ke 192.168.10.5 dan halaman HTTP tampil.
+
+JIKA GAGAL
+IP bisa di-ping tapi nama gagal: cek DNS On, record dan konfigurasi DNS PC.
+Nama resolve tapi website gagal: periksa Services > HTTP.
+Jika berbeda subnet, set gateway dan routing.

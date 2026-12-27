@@ -1,0 +1,34 @@
+# OSI, TCP/IP & perangkat
+
+Kenali layer, protokol, MAC, IP, ARP, dan gateway.
+
+TOPOLOGI
+PC A ── [Switch L2] ── [Router L3] ── Network lain
+
+TABEL IP
+—
+
+LANGKAH
+1. Buat lab LAN dasar. Jalankan ping, lihat mode Simulation filter ARP dan ICMP.
+2. Perhatikan ARP request broadcast lalu reply, disusul ICMP echo request dan reply.
+3. Lacak IP sumber/tujuan dan MAC sumber/tujuan; MAC berubah per lintasan routed, IP umumnya tetap (kecuali NAT).
+
+=== PC / router · pemeriksaan ===
+CATATAN: Pada PC Command Prompt. Pada router: show arp.
+arp -a
+ping 192.168.1.11
+
+=== Switch · tabel MAC ===
+enable
+show mac address-table
+
+VERIFIKASI
+L2: show mac address-table
+L3: show ip route
+L1: show interfaces
+HASIL: Kamu bisa menjelaskan perangkat, alamat, dan data unit tiap layer.
+
+JIKA GAGAL
+Switch bukan router: VLAN berbeda butuh perangkat L3.
+Ping tidak membuktikan HTTP/DNS berjalan.
+Tidak semua protokol cocok persis hanya satu layer.

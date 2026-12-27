@@ -1,0 +1,35 @@
+# VLSM & CIDR
+
+Bagi satu blok menjadi subnet sesuai kebutuhan host, tanpa overlap.
+
+TOPOLOGI
+—
+
+TABEL IP
+LAN A (60 host) | Network | 192.168.50.0 | /26 | 192.168.50.1
+LAN B (28 host) | Network | 192.168.50.64 | /27 | 192.168.50.65
+LAN C (12 host) | Network | 192.168.50.96 | /28 | 192.168.50.97
+Transit (2 host) | Network | 192.168.50.112 | /30 | —
+
+LANGKAH
+1. Mulai dari 192.168.50.0/24. Urutkan host 60, 28, 12, 2.
+2. 60+2 ≤ 64 → /26 (.0–.63). Host .1–.62.
+3. 28+2 ≤ 32 → /27 (.64–.95). Host .65–.94.
+4. 12+2 ≤ 16 → /28 (.96–.111). Host .97–.110.
+5. 2+2 = 4 → /30 (.112–.115). Host .113–.114.
+6. Pastikan tidak ada overlap dan gateway ikut menghabiskan satu alamat usable.
+
+=== Mask & wildcard VLSM ===
+LAN A: 255.255.255.192 | 0.0.0.63
+LAN B: 255.255.255.224 | 0.0.0.31
+LAN C: 255.255.255.240 | 0.0.0.15
+Transit: 255.255.255.252 | 0.0.0.3
+
+VERIFIKASI
+192.168.1.0/25 + 192.168.1.128/25 → 192.168.1.0/24.
+Gunakan kalkulator subnet untuk memeriksa tiap blok.
+HASIL: Alokasi 4 subnet valid; sisa .116–.255 masih dapat dibagi sesuai alignment.
+
+JIKA GAGAL
+Jangan mengalokasikan /26 yang mulai dari .32; harus sesuai boundary 64.
+Jangan hanya memakai jumlah PC jika gateway dan server juga perlu alamat.

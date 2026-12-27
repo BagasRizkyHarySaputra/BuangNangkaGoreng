@@ -1,0 +1,137 @@
+# Lab akhir: sekolah dua gedung
+
+Gabungkan VLAN, router-on-a-stick, OSPF, DHCP, dan server.
+
+TOPOLOGI
+PC-SISWA ─ Fa0/1 SW1 Gi0/1 ══ G0/0 R1 G0/1 ══ G0/1 R2 G0/0 ─ SW2 ─ SERVER
+PC-GURU  ─ Fa0/2        trunk             10.0.12.0/30
+
+TABEL IP
+R1 | G0/0.10 | 192.168.10.1 | /24 | —
+R1 | G0/0.20 | 192.168.20.1 | /24 | —
+R1 | G0/1 | 10.0.12.1 | /30 | —
+R2 | G0/1 | 10.0.12.2 | /30 | —
+R2 | G0/0 | 192.168.30.1 | /24 | —
+SERVER | Fa0 | 192.168.30.5 | /24 | 192.168.30.1
+PC-SISWA | SW1 Fa0/1 | DHCP VLAN10 | /24 | 192.168.10.1
+PC-GURU | SW1 Fa0/2 | DHCP VLAN20 | /24 | 192.168.20.1
+
+LANGKAH
+1. Buat proyek .pkt baru, 2 router 2911, 2 switch 2960, 2 PC, 1 Server-PT. Hubungkan sesuai topologi.
+2. Konfigurasi SW1; SW2 default VLAN1 cukup untuk server.
+3. Paste konfigurasi R1 dan R2. Atur Server-PT static dengan gateway, aktifkan DNS record sekolah.example → 192.168.30.5 dan HTTP.
+4. Atur kedua PC menjadi DHCP dan cek IP.
+5. Uji ping gateway, lintas VLAN, server, nama DNS, dan HTTP. Setelah itu simpan .pkt.
+
+=== SW1 · VLAN dan trunk ===
+enable
+conf t
+hostname SW1
+vlan 10
+ name SISWA
+exit
+vlan 20
+ name GURU
+exit
+interface fa0/1
+ switchport mode access
+ switchport access vlan 10
+exit
+interface fa0/2
+ switchport mode access
+ switchport access vlan 20
+exit
+interface gi0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+end
+copy running-config startup-config
+
+=== R1 · ROAS, transit, DHCP, OSPF ===
+enable
+conf t
+hostname R1
+interface g0/0
+ no ip address
+ no shutdown
+exit
+interface g0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+exit
+interface g0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+exit
+interface g0/1
+ ip address 10.0.12.1 255.255.255.252
+ no shutdown
+exit
+ip dhcp excluded-address 192.168.10.1 192.168.10.20
+ip dhcp excluded-address 192.168.20.1 192.168.20.20
+ip dhcp pool SISWA
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 192.168.30.5
+exit
+ip dhcp pool GURU
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 192.168.30.5
+exit
+router ospf 1
+ router-id 1.1.1.1
+ network 192.168.10.0 0.0.0.255 area 0
+ network 192.168.20.0 0.0.0.255 area 0
+ network 10.0.12.0 0.0.0.3 area 0
+ passive-interface g0/0.10
+ passive-interface g0/0.20
+end
+copy running-config startup-config
+
+=== R2 · OSPF + server LAN ===
+enable
+conf t
+hostname R2
+interface g0/0
+ ip address 192.168.30.1 255.255.255.0
+ no shutdown
+exit
+interface g0/1
+ ip address 10.0.12.2 255.255.255.252
+ no shutdown
+exit
+router ospf 1
+ router-id 2.2.2.2
+ network 192.168.30.0 0.0.0.255 area 0
+ network 10.0.12.0 0.0.0.3 area 0
+ passive-interface g0/0
+end
+copy running-config startup-config
+
+=== Server-PT · GUI checklist ===
+CATATAN: Ini panduan GUI, bukan command Cisco IOS.
+Desktop > IP Configuration
+IP: 192.168.30.5
+Mask: 255.255.255.0
+Gateway: 192.168.30.1
+DNS: 192.168.30.5
+
+Services > DNS > On
+A record: sekolah.example = 192.168.30.5
+Services > HTTP > On
+
+VERIFIKASI
+R1: show ip dhcp binding
+R1/R2: show ip ospf neighbor
+R1/R2: show ip route
+SW1: show interfaces trunk
+PC: ping 192.168.30.5
+PC web browser: http://sekolah.example
+HASIL: Kedua PC mendapat IP dari VLAN masing-masing dan dapat membuka website server melalui routing OSPF.
+
+JIKA GAGAL
+DHCP gagal: cek trunk/subinterface dan pool.
+OSPF tidak FULL: cek transit 10.0.12.1/30 dan .2/30 serta area 0.
+DNS gagal: cek DHCP dns-server dan layanan DNS server.
+Jangan menambahkan ACL sebelum konektivitas dasar lulus.

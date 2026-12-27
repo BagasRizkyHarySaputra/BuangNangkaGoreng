@@ -1,0 +1,4 @@
+ipconfig /all
+ping 192.168.10.1
+arp -a
+tracert 192.168.20.10

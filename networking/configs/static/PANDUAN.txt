@@ -1,0 +1,72 @@
+# Static routing & default route
+
+Dua LAN berbeda terhubung melalui dua router.
+
+TOPOLOGI
+PC-A ─ SW1 ─ G0/0 R1 G0/1 ── G0/1 R2 G0/0 ─ SW2 ─ PC-B
+
+TABEL IP
+R1 | G0/0 | 192.168.10.1 | /24 | —
+R1 | G0/1 | 10.0.0.1 | /30 | —
+R2 | G0/1 | 10.0.0.2 | /30 | —
+R2 | G0/0 | 192.168.20.1 | /24 | —
+PC-A | Fa0 | 192.168.10.10 | /24 | 192.168.10.1
+PC-B | Fa0 | 192.168.20.10 | /24 | 192.168.20.1
+
+LANGKAH
+1. Bangun topologi dua router 2911, dua switch 2960, dua PC.
+2. Isi IP PC sesuai tabel. LAN /24, transit /30 (mask 255.255.255.252).
+3. Paste konfigurasi masing-masing router. Pastikan semua link up.
+4. Ping tetangga 10.0.0.2 dari R1, lalu PC-A ke PC-B.
+
+=== R1 · LAN + transit + route ===
+enable
+conf t
+hostname R1
+interface g0/0
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+exit
+interface g0/1
+ ip address 10.0.0.1 255.255.255.252
+ no shutdown
+exit
+ip route 192.168.20.0 255.255.255.0 10.0.0.2
+end
+copy running-config startup-config
+
+=== R2 · LAN + transit + route ===
+enable
+conf t
+hostname R2
+interface g0/0
+ ip address 192.168.20.1 255.255.255.0
+ no shutdown
+exit
+interface g0/1
+ ip address 10.0.0.2 255.255.255.252
+ no shutdown
+exit
+ip route 192.168.10.0 255.255.255.0 10.0.0.1
+end
+copy running-config startup-config
+
+=== Alternatif R1 · default route ===
+CATATAN: Alternatif jika R2 adalah satu-satunya jalur keluar; bukan wajib ditambahkan. R2 tetap butuh rute balik.
+enable
+conf t
+no ip route 192.168.20.0 255.255.255.0 10.0.0.2
+ip route 0.0.0.0 0.0.0.0 10.0.0.2
+end
+
+VERIFIKASI
+show ip route
+show ip interface brief
+PC-A: ping 192.168.20.10
+PC-A: tracert 192.168.20.10
+HASIL: Rute S menuju LAN remote terlihat; ping kedua arah berhasil.
+
+JIKA GAGAL
+Network tujuan salah: gunakan 192.168.20.0, bukan .10.
+Next-hop harus IP antarmuka tetangga.
+Cek rute balik, IP dan mask di kedua PC.

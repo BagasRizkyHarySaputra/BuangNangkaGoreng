@@ -1,0 +1,58 @@
+# ACL standard & extended
+
+Terapkan aturan jaringan defensif pada router lab.
+
+TOPOLOGI
+VLAN10 ── SW1 ── [R1 ROAS] ── VLAN20 (jalur logis)
+
+TABEL IP
+—
+
+LANGKAH
+1. Gunakan lab Router-on-a-Stick yang sudah lolos ping.
+2. Kebijakan contoh: VLAN10 tidak boleh menghubungi VLAN20, trafik VLAN10 ke tujuan lain diizinkan.
+3. Buat extended ACL inbound di subinterface VLAN10. Uji ping dan hit counter.
+
+=== R1 · extended ACL ===
+enable
+conf t
+ip access-list extended BLOCK_V10_TO_V20
+ deny ip 192.168.10.0 0.0.0.255 192.168.20.0 0.0.0.255
+ permit ip any any
+exit
+interface g0/0.10
+ ip access-group BLOCK_V10_TO_V20 in
+exit
+end
+copy running-config startup-config
+
+=== R1 · standard ACL alternatif ===
+CATATAN: Contoh alternatif; gunakan salah satu kebijakan. Standard ACL memblokir berdasarkan sumber saja.
+enable
+conf t
+access-list 10 deny 192.168.10.0 0.0.0.255
+access-list 10 permit any
+interface g0/0.20
+ ip access-group 10 out
+end
+
+=== R1 · lepaskan ACL extended dari lab ===
+enable
+conf t
+interface g0/0.10
+ no ip access-group BLOCK_V10_TO_V20 in
+exit
+no ip access-list extended BLOCK_V10_TO_V20
+end
+
+VERIFIKASI
+show access-lists
+show ip interface g0/0.10
+PC-A: ping 192.168.20.10 (gagal sesuai kebijakan)
+PC-A: ping 192.168.10.1 (berhasil)
+HASIL: Trafik VLAN10 → VLAN20 ditolak; rule permit lainnya tetap tersedia. ACL stateless dapat juga memblokir balasan VLAN10 terhadap permintaan VLAN20.
+
+JIKA GAGAL
+Lupa permit ip any any memblokir seluruh trafik sisanya.
+Salah arah in/out: pikirkan tempat paket masuk router.
+ACL ini bukan firewall stateful; aturan return traffic perlu dirancang sesuai kebijakan.

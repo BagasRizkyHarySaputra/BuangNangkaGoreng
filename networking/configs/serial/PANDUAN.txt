@@ -1,0 +1,42 @@
+# WAN serial & DCE/DTE
+
+Hubungkan dua router melalui serial, atur clock dan IP.
+
+TOPOLOGI
+R1 Serial0/0/0 (DCE) ═════════ R2 Serial0/0/0 (DTE)
+
+TABEL IP
+R1 | S0/0/0 | 10.0.0.1 | /30 | —
+R2 | S0/0/0 | 10.0.0.2 | /30 | —
+
+LANGKAH
+1. Pada Physical view, matikan router, pasang HWIC-2T jika perlu, nyalakan.
+2. Hubungkan serial DCE ke R1 dan DTE ke R2. Periksa sisi DCE dengan show controllers serial 0/0/0.
+3. Sesuaikan nomor serial dari show ip interface brief. Atur IP dan clock pada DCE.
+
+=== R1 · sisi DCE ===
+enable
+conf t
+interface s0/0/0
+ ip address 10.0.0.1 255.255.255.252
+ clock rate 64000
+ no shutdown
+end
+
+=== R2 · sisi DTE ===
+enable
+conf t
+interface s0/0/0
+ ip address 10.0.0.2 255.255.255.252
+ no shutdown
+end
+
+VERIFIKASI
+show controllers serial 0/0/0
+show interfaces serial 0/0/0
+R1: ping 10.0.0.2
+HASIL: Serial up/up dan IP transit dapat di-ping.
+
+JIKA GAGAL
+Jika clock rate ditolak, kemungkinan interface DTE.
+Pastikan encapsulation sama di kedua sisi (HDLC default atau PPP).

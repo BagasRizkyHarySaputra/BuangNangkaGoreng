@@ -1,0 +1,46 @@
+# SSH manajemen perangkat
+
+Kelola router atau switch melalui koneksi SSH dengan kredensial lokal.
+
+TOPOLOGI
+PC-A ── SW1 ── R1 (192.168.10.1)
+
+TABEL IP
+—
+
+LANGKAH
+1. Gunakan lab LAN dasar dengan IP gateway yang sudah bisa di-ping.
+2. Atur hostname/domain, user lokal, key RSA, dan line VTY. Jika prompt RSA meminta modulus, masukkan nilai yang didukung.
+3. Pada PC Command Prompt login melalui SSH milik lab sendiri.
+
+=== R1 · SSH v2 ===
+CATATAN: Jika ada prompt modulus, masukkan 2048 jika IOS simulasi mendukung; banyak lab PT menggunakan 1024. Lanjutkan blok di bawah setelah selesai. Gunakan password contoh hanya di simulasi.
+enable
+conf t
+hostname R1
+ip domain-name lab.example
+username admin privilege 15 secret LabOnly-2026!
+crypto key generate rsa
+
+=== R1 · VTY ===
+ip ssh version 2
+line vty 0 4
+ login local
+ transport input ssh
+exit
+end
+copy running-config startup-config
+
+=== PC-A · login ke R1 milik lab ===
+ssh -l admin 192.168.10.1
+
+VERIFIKASI
+show ip ssh
+show running-config
+PC: ping 192.168.10.1 lalu ssh
+HASIL: Login berhasil menggunakan user contoh di jaringan simulasi; Telnet tidak diizinkan pada VTY yang dikonfigurasi.
+
+JIKA GAGAL
+Domain name atau hostname belum ada → key RSA gagal.
+Cek VTY login local dan transport input ssh; pastikan IP dapat dijangkau.
+Untuk switch L2, siapkan SVI management dan ip default-gateway.

@@ -1,0 +1,64 @@
+# Troubleshooting & show commands
+
+Debug dari fisik hingga aplikasi, dengan urutan cek yang sederhana.
+
+TOPOLOGI
+—
+
+TABEL IP
+—
+
+LANGKAH
+1. Cek indikator kabel dan nama interface. Jalankan show ip interface brief.
+2. Dari PC, ipconfig /all; ping IP sendiri (stack lokal), gateway, lalu remote.
+3. Cek table MAC dan VLAN pada switch; bila lintas switch cek trunk.
+4. Di router cek show ip route untuk network tujuan dan route pulang.
+5. Jika IP bisa di-ping tapi layanan tidak, cek DNS/HTTP/DHCP dan ACL.
+6. Simpan konfigurasi setelah sudah berhasil; gunakan Simulation untuk mengamati jalur paket.
+
+=== Router · perintah verifikasi ===
+enable
+show ip interface brief
+show interfaces
+show running-config
+show ip route
+show ip protocols
+show arp
+show cdp neighbors
+show access-lists
+
+=== Switch · perintah verifikasi ===
+enable
+show vlan brief
+show interfaces trunk
+show mac address-table
+show spanning-tree
+show etherchannel summary
+show port-security
+
+=== PC · perintah verifikasi ===
+ipconfig /all
+ping 192.168.10.1
+arp -a
+tracert 192.168.20.10
+
+=== Router · aktifkan interface yang benar ===
+enable
+conf t
+interface g0/0
+ no shutdown
+end
+show ip interface brief
+
+VERIFIKASI
+L1 link up
+L2 VLAN dan MAC benar
+L3 gateway dan routing benar
+L7 layanan berjalan
+HASIL: Dapat mengisolasi masalah dari titik gagal pertama (bukan paste ulang semua config).
+
+JIKA GAGAL
+Gateway ping gagal: cek LAN lokal dahulu.
+Gateway sukses tapi remote gagal: cek routing, ACL dan route balik.
+Remote IP sukses tapi domain gagal: cek DNS.
+Perubahan tidak tersimpan setelah reboot: copy running-config startup-config.

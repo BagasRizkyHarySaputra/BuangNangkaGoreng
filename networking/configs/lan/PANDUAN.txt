@@ -1,0 +1,55 @@
+# IP router, switch & PC
+
+Konfigurasi satu LAN lengkap, management IP switch, default gateway.
+
+TOPOLOGI
+PC-A ── Fa0/1 [SW1] Gi0/1 ── G0/0 [R1]
+
+TABEL IP
+R1 | G0/0 | 192.168.10.1 | /24 | —
+SW1 | VLAN 1 | 192.168.10.2 | /24 | 192.168.10.1
+PC-A | Fa0 | 192.168.10.10 | /24 | 192.168.10.1
+
+LANGKAH
+1. Sambungkan PC ke switch dan switch ke R1; gunakan kabel otomatis.
+2. Konfigurasi IP pada R1 terlebih dahulu; pastikan nama port cocok.
+3. Atur management IP SW1 (VLAN 1 digunakan untuk lab awal).
+4. PC-A → Desktop → IP Configuration → Static; isi IP, mask, gateway.
+
+=== R1 · gateway ===
+enable
+conf t
+hostname R1
+interface g0/0
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+end
+copy running-config startup-config
+
+=== SW1 · management ===
+enable
+conf t
+hostname SW1
+interface vlan 1
+ ip address 192.168.10.2 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 192.168.10.1
+end
+copy running-config startup-config
+
+=== PC-A · test ===
+ipconfig
+ping 192.168.10.1
+ping 192.168.10.2
+
+VERIFIKASI
+R1: show ip interface brief
+SW1: show ip interface brief
+PC: ping gateway
+HASIL: R1 G0/0 up/up; PC bisa ping router dan switch.
+
+JIKA GAGAL
+SVI down: minimal satu port aktif harus menjadi anggota VLAN tersebut.
+Administratively down: masuk interface lalu no shutdown.
+Gateway tidak diperlukan untuk ping LAN sendiri tetapi diperlukan menuju subnet lain.

@@ -1,0 +1,11 @@
+enable
+conf t
+ip access-list extended BLOCK_V10_TO_V20
+ deny ip 192.168.10.0 0.0.0.255 192.168.20.0 0.0.0.255
+ permit ip any any
+exit
+interface g0/0.10
+ ip access-group BLOCK_V10_TO_V20 in
+exit
+end
+copy running-config startup-config

@@ -1,0 +1,45 @@
+# EtherChannel LACP
+
+Gabungkan dua link menjadi satu port-channel logis.
+
+TOPOLOGI
+SW1 Gi0/1 ═════════ Gi0/1 SW2
+    Gi0/2 ═════════ Gi0/2
+        Port-channel 1
+
+TABEL IP
+—
+
+LANGKAH
+1. Buat topologi dua switch 2960, pasang dua kabel Gi0/1 ke Gi0/1 dan Gi0/2 ke Gi0/2.
+2. Buat VLAN 10 dan 20 pada kedua switch.
+3. Paste konfigurasi yang sama ke kedua switch.
+4. Jika port pernah dikonfigurasi berbeda, samakan konfigurasinya sebelum bundling.
+
+=== SW1 dan SW2 · LACP trunk ===
+enable
+conf t
+vlan 10
+exit
+vlan 20
+exit
+interface range gi0/1 - 2
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+ channel-group 1 mode active
+exit
+interface port-channel 1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+end
+copy running-config startup-config
+
+VERIFIKASI
+show etherchannel summary
+show interfaces trunk
+show spanning-tree
+HASIL: Po1 berstatus SU (Layer 2, in use) dan member P (bundled), tergantung output IOS.
+
+JIKA GAGAL
+Mode passive pada kedua ujung tidak membentuk channel.
+Cek konfigurasi trunk kedua sisi dan jenis port; jangan campur port tak kompatibel.

@@ -1,0 +1,52 @@
+# OSPF single-area
+
+Bangun adjacency dan pertukaran route di area 0.
+
+TOPOLOGI
+LAN10 ─ R1 G0/1 ── 10.0.0.0/30 ── G0/1 R2 ─ LAN20
+
+TABEL IP
+—
+
+LANGKAH
+1. Gunakan topologi Static Routing (dua router). Hapus static/default route dan routing protocol lain dari eksperimen sebelumnya.
+2. Wildcard /24 = 0.0.0.255, /30 = 0.0.0.3.
+3. Set router-id berbeda, aktifkan OSPF area 0 pada LAN dan transit. Passive-interface di LAN tetap mengiklankan jaringan LAN.
+
+=== R1 · OSPF ===
+enable
+conf t
+no router rip
+no ip route 192.168.20.0 255.255.255.0 10.0.0.2
+router ospf 1
+ router-id 1.1.1.1
+ network 192.168.10.0 0.0.0.255 area 0
+ network 10.0.0.0 0.0.0.3 area 0
+ passive-interface g0/0
+end
+copy running-config startup-config
+
+=== R2 · OSPF ===
+enable
+conf t
+no router rip
+no ip route 192.168.10.0 255.255.255.0 10.0.0.1
+router ospf 1
+ router-id 2.2.2.2
+ network 192.168.20.0 0.0.0.255 area 0
+ network 10.0.0.0 0.0.0.3 area 0
+ passive-interface g0/0
+end
+copy running-config startup-config
+
+VERIFIKASI
+show ip ospf neighbor
+show ip route ospf
+show ip protocols
+PC-A: ping 192.168.20.10
+HASIL: Neighbor FULL dan rute O muncul untuk LAN remote.
+
+JIKA GAGAL
+Tidak ada neighbor: cek IP/mask transit, area sama, router-id unik, passive-interface dan timer.
+Satu sisi belum menjalankan OSPF atau wildcard tidak mencakup IP interface.
+Static route dengan prefix sama akan lebih dipilih apabila masih ada.

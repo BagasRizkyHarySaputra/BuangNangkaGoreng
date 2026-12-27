@@ -1,0 +1,9 @@
+enable
+show ip interface brief
+show interfaces
+show running-config
+show ip route
+show ip protocols
+show arp
+show cdp neighbors
+show access-lists

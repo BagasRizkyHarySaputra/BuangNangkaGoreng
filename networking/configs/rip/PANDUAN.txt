@@ -1,0 +1,51 @@
+# RIPv2
+
+Routing dinamis dengan metrik hop count.
+
+TOPOLOGI
+LAN10 ─ R1 G0/1 ── 10.0.0.0/30 ── G0/1 R2 ─ LAN20
+
+TABEL IP
+—
+
+LANGKAH
+1. Gunakan topologi dan IP lab Static Routing. Jika sebelumnya membuat default route, hapus juga default static itu (no ip route 0.0.0.0 0.0.0.0 10.0.0.2).
+2. Hapus static route dan aktifkan RIPv2 di kedua router.
+3. Tunggu pertukaran routing; passive-interface ke LAN menghindari pengiriman update ke PC.
+
+=== R1 · RIP ===
+enable
+conf t
+no ip route 192.168.20.0 255.255.255.0 10.0.0.2
+router rip
+ version 2
+ no auto-summary
+ network 10.0.0.0
+ network 192.168.10.0
+ passive-interface g0/0
+end
+copy running-config startup-config
+
+=== R2 · RIP ===
+enable
+conf t
+no ip route 192.168.10.0 255.255.255.0 10.0.0.1
+router rip
+ version 2
+ no auto-summary
+ network 10.0.0.0
+ network 192.168.20.0
+ passive-interface g0/0
+end
+copy running-config startup-config
+
+VERIFIKASI
+show ip protocols
+show ip route rip
+show ip route
+ping 192.168.20.10 (dari PC-A)
+HASIL: R menunjukkan rute RIP; administrative distance default 120.
+
+JIKA GAGAL
+Jika static route masih ada, rute static dengan AD 1 lebih dipilih untuk prefix sama.
+Pastikan RIP aktif di kedua interface transit dan passive tidak dipasang pada transit.

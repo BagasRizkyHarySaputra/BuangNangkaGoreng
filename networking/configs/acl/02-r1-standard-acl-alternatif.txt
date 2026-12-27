@@ -1,0 +1,7 @@
+enable
+conf t
+access-list 10 deny 192.168.10.0 0.0.0.255
+access-list 10 permit any
+interface g0/0.20
+ ip access-group 10 out
+end

@@ -1,0 +1,51 @@
+# VLAN & access port
+
+Pisahkan broadcast domain pada satu switch.
+
+TOPOLOGI
+PC-A Fa0/1 ─┐                    ┌─ Fa0/3 PC-C
+             ├── [SW1 2960] ────┤
+PC-B Fa0/2 ─┘                    └─ Fa0/4 PC-D
+
+TABEL IP
+PC-A | SW1 Fa0/1 · VLAN10 | 192.168.10.10 | /24 | —
+PC-B | SW1 Fa0/2 · VLAN10 | 192.168.10.11 | /24 | —
+PC-C | SW1 Fa0/3 · VLAN20 | 192.168.20.10 | /24 | —
+PC-D | SW1 Fa0/4 · VLAN20 | 192.168.20.11 | /24 | —
+
+LANGKAH
+1. Pasang empat PC ke SW1 sesuai tabel. Atur IP PC.
+2. Buat VLAN 10 dan 20. Assign port access sesuai kelompok.
+3. Uji ping dalam VLAN lalu lintas antar-VLAN.
+
+=== SW1 · VLAN + access ports ===
+enable
+conf t
+hostname SW1
+vlan 10
+ name SISWA
+exit
+vlan 20
+ name GURU
+exit
+interface range fa0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+exit
+interface range fa0/3 - 4
+ switchport mode access
+ switchport access vlan 20
+exit
+end
+copy running-config startup-config
+
+VERIFIKASI
+show vlan brief
+show interfaces fa0/1 switchport
+PC-A: ping 192.168.10.11 (berhasil)
+PC-A: ping 192.168.20.10 (gagal tanpa routing)
+HASIL: VLAN10 dan 20 terpisah sesuai port; ping dalam VLAN berhasil.
+
+JIKA GAGAL
+Port tidak muncul di VLAN yang benar: cek interface range dan access vlan.
+VLAN berbeda gagal ping adalah hasil yang benar tanpa L3.

@@ -1,0 +1,6 @@
+enable
+conf t
+interface g0/0
+ no shutdown
+end
+show ip interface brief

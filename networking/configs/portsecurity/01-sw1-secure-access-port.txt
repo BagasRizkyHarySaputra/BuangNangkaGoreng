@@ -1,0 +1,11 @@
+enable
+conf t
+interface fa0/1
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation restrict
+exit
+end
+copy running-config startup-config

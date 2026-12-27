@@ -1,0 +1,7 @@
+enable
+conf t
+interface s0/0/0
+ ip address 10.0.0.1 255.255.255.252
+ clock rate 64000
+ no shutdown
+end

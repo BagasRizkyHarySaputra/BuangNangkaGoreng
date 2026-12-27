@@ -1,0 +1,33 @@
+# Packet Tracer dari nol
+
+Buka workspace, pilih perangkat, sambungkan kabel, dan uji koneksi.
+
+TOPOLOGI
+PC0 ── Fa0/1 [SW1 2960] Fa0/2 ── PC1
+
+TABEL IP
+PC0 | FastEthernet0 | 192.168.1.10 | /24 | —
+PC1 | FastEthernet0 | 192.168.1.11 | /24 | —
+
+LANGKAH
+1. Buka Packet Tracer → pilih Logical workspace. Letakkan dua PC dan satu switch 2960 dari panel perangkat bawah.
+2. Klik Connections (ikon petir) → Automatically Choose Connection Type, atau Copper Straight-Through untuk PC ke switch. Hubungkan PC0 ke Fa0/1 dan PC1 ke Fa0/2.
+3. Klik tiap PC → Desktop → IP Configuration → Static; isi IPv4 dan subnet mask sesuai tabel. Gateway boleh dikosongkan pada lab satu LAN ini.
+4. Tunggu port hijau. PC0 → Desktop → Command Prompt; ketik ping ke PC1.
+5. Klik Simulation, pilih filter ARP dan ICMP, jalankan ping atau gunakan Add Simple PDU untuk melihat paket lewat switch. Kembali ke Realtime.
+6. File → Save As untuk menyimpan proyek .pkt.
+
+=== PC0 · Command Prompt ===
+CATATAN: Command PC, bukan Cisco IOS.
+ipconfig
+ping 192.168.1.11
+
+VERIFIKASI
+PC1: ping 192.168.1.10
+SW1: show mac address-table (dari mode privileged EXEC)
+HASIL: Ping antar-PC berhasil. Ping pertama bisa timeout saat ARP mencari MAC tujuan.
+
+JIKA GAGAL
+Merah: pastikan port benar, perangkat menyala, kabel terhubung.
+Oranye pada switch: tunggu STP selesai.
+Ping gagal: IP harus beda tetapi network dan mask sama.

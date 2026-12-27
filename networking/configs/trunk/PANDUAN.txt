@@ -1,0 +1,54 @@
+# Trunk antar-switch
+
+Bawa beberapa VLAN melalui satu link 802.1Q.
+
+TOPOLOGI
+PC-A VLAN10 ─ Fa0/1 SW1 Gi0/1 ═══ Gi0/1 SW2 Fa0/1 ─ PC-B VLAN10
+PC-C VLAN20 ─ Fa0/2       trunk           Fa0/2 ─ PC-D VLAN20
+
+TABEL IP
+PC-A | SW1 Fa0/1 | 192.168.10.10 | /24 | —
+PC-B | SW2 Fa0/1 | 192.168.10.11 | /24 | —
+PC-C | SW1 Fa0/2 | 192.168.20.10 | /24 | —
+PC-D | SW2 Fa0/2 | 192.168.20.11 | /24 | —
+
+LANGKAH
+1. Hubungkan dua switch melalui Gi0/1. Letakkan satu PC VLAN10 dan satu VLAN20 pada setiap switch.
+2. Buat VLAN 10, 20 dan access port pada kedua switch.
+3. Konfigurasi trunk pada Gi0/1 di kedua sisi.
+
+=== SW1 dan SW2 · paste terpisah di masing-masing ===
+enable
+conf t
+vlan 10
+ name SISWA
+exit
+vlan 20
+ name GURU
+exit
+interface fa0/1
+ switchport mode access
+ switchport access vlan 10
+exit
+interface fa0/2
+ switchport mode access
+ switchport access vlan 20
+exit
+interface gi0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+end
+copy running-config startup-config
+
+VERIFIKASI
+show interfaces trunk
+show vlan brief
+PC-A: ping 192.168.10.11
+PC-C: ping 192.168.20.11
+HASIL: Link trunk aktif, anggota VLAN yang sama antar-switch dapat berkomunikasi.
+
+JIKA GAGAL
+2960 memakai 802.1Q tetap; switchport trunk encapsulation dot1q biasanya tidak tersedia.
+Cek allowed list dan native VLAN konsisten.
+Trunk port tidak ditampilkan sebagai access member di show vlan brief.

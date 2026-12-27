@@ -1,0 +1,2 @@
+enable
+show mac address-table

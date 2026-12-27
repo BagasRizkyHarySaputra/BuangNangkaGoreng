@@ -1,0 +1,39 @@
+# IPv4 & subnetting
+
+Hitung network, broadcast, host range, mask, wildcard secara cepat.
+
+TOPOLOGI
+—
+
+TABEL IP
+—
+
+LANGKAH
+1. Tentukan prefix dari soal. Contoh /27 berarti 5 host bits.
+2. 2^5 = 32 alamat, 30 host normal. Mask 255.255.255.224; block 32.
+3. Untuk 192.168.1.70/27: kelipatan 32 di bawah 70 adalah 64, sehingga network 192.168.1.64.
+4. Broadcast adalah .95; host .65 sampai .94; wildcard .31.
+5. Gunakan kalkulator subnet di Tools untuk mengecek latihanmu.
+
+=== Tabel cepat /24–/32 ===
+CATATAN: Tabel berlaku pada oktet terakhir untuk prefix tersebut.
+Prefix  Mask akhir   Block   Host biasa
+/24     0            256     254
+/25     128          128     126
+/26     192          64      62
+/27     224          32      30
+/28     240          16      14
+/29     248          8       6
+/30     252          4       2
+/31     254          2       P2P: 2
+/32     255          1       Host route
+
+VERIFIKASI
+Coba 10.0.0.18/28 → network 10.0.0.16, broadcast 10.0.0.31.
+Coba 172.16.5.200/23 → network 172.16.4.0, broadcast 172.16.5.255.
+HASIL: Jangan gunakan network atau broadcast sebagai alamat host pada subnet biasa.
+
+JIKA GAGAL
+Wildcard = 255−mask pada setiap oktet, bukan mask subnet.
+Jika /23 atau /20, hitung block di oktet ketiga, bukan terakhir.
+Cek IP gateway termasuk subnet yang sama.

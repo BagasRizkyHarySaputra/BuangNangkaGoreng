@@ -1,0 +1,26 @@
+# Firewall, IDS & IPS
+
+Teori jaringan dari modul ARA, kaitkan dengan segmentasi dan kontrol akses.
+
+TOPOLOGI
+LAN ── [Firewall/IPS] ── WAN
+           │
+       IDS monitor (konsep)
+
+TABEL IP
+—
+
+LANGKAH
+1. Pahami perbedaan kontrol preventive dan detective.
+2. Gunakan lab ACL untuk packet filtering dasar. Gunakan Port Security dan SSH untuk hardening perangkat.
+3. Packet Tracer tidak mensimulasikan semua fitur firewall/IDS/IPS modern; pelajari fungsi konseptualnya.
+
+VERIFIKASI
+Latihan: perangkat yang memberi alarm tanpa memblokir? IDS.
+Latihan: perangkat inline yang otomatis memblokir trafik berbahaya? IPS.
+Latihan: VLAN saja cukup sebagai firewall? Tidak.
+HASIL: Dapat membedakan firewall, IDS, IPS, VLAN dan ACL.
+
+JIKA GAGAL
+Jangan menyamakan IDS dengan IPS; deployment bisa bervariasi.
+ACL biasa tidak melacak state sesi seperti firewall stateful.

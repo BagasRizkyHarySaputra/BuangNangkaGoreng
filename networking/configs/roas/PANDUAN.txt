@@ -1,0 +1,74 @@
+# Inter-VLAN: Router-on-a-Stick
+
+Router 1 port fisik, 2 subinterface sebagai gateway VLAN.
+
+TOPOLOGI
+PC-A VLAN10 ─ Fa0/1 [SW1] Gi0/1 ═══ G0/0 [R1]
+PC-B VLAN20 ─ Fa0/2           trunk       G0/0.10 & .20
+
+TABEL IP
+R1 | G0/0.10 | 192.168.10.1 | /24 | —
+R1 | G0/0.20 | 192.168.20.1 | /24 | —
+PC-A | SW1 Fa0/1 | 192.168.10.10 | /24 | 192.168.10.1
+PC-B | SW1 Fa0/2 | 192.168.20.10 | /24 | 192.168.20.1
+
+LANGKAH
+1. Buat topologi baru, 1 router 2911, 1 switch 2960, 2 PC.
+2. Atur switch: dua access VLAN, satu trunk ke router.
+3. Aktifkan port fisik router dan buat subinterface sesuai VLAN.
+4. Isi gateway PC sesuai VLAN masing-masing.
+
+=== SW1 · access + trunk ===
+enable
+conf t
+hostname SW1
+vlan 10
+ name SISWA
+exit
+vlan 20
+ name GURU
+exit
+interface fa0/1
+ switchport mode access
+ switchport access vlan 10
+exit
+interface fa0/2
+ switchport mode access
+ switchport access vlan 20
+exit
+interface gi0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+end
+copy running-config startup-config
+
+=== R1 · gateway per VLAN ===
+enable
+conf t
+hostname R1
+interface g0/0
+ no ip address
+ no shutdown
+exit
+interface g0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+exit
+interface g0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+exit
+end
+copy running-config startup-config
+
+VERIFIKASI
+SW1: show interfaces trunk
+R1: show ip interface brief
+R1: show ip route
+PC-A: ping 192.168.20.10
+HASIL: R1 memiliki connected route ke dua VLAN; ping antar-VLAN berhasil.
+
+JIKA GAGAL
+Dot1Q ID harus sama dengan VLAN pada switch.
+Jika port fisik G0/0 down, subinterface ikut down.
+Default gateway harus gateway dari VLAN PC, bukan VLAN lain.

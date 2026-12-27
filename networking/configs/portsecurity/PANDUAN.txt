@@ -1,0 +1,38 @@
+# Port Security switch
+
+Batasi jumlah MAC pada access port dan kelola pelanggaran.
+
+TOPOLOGI
+PC-A ── Fa0/1 [SW1]
+
+TABEL IP
+—
+
+LANGKAH
+1. Gunakan switch 2960 dan PC. Fa0/1 harus access port.
+2. Aktifkan port security, maksimum satu MAC, sticky, mode restrict.
+3. Kirim ping ke perangkat satu LAN untuk memicu pembelajaran MAC.
+
+=== SW1 · secure access port ===
+enable
+conf t
+interface fa0/1
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation restrict
+exit
+end
+copy running-config startup-config
+
+VERIFIKASI
+show port-security interface fa0/1
+show port-security address
+show mac address-table
+HASIL: Secure MAC dipelajari setelah trafik; violation counter normalnya 0.
+
+JIKA GAGAL
+Port mode dynamic auto tidak bisa digunakan untuk konfigurasi access port security.
+Mode shutdown berbeda dari restrict; bila port err-disabled, perbaiki penyebab sebelum shutdown / no shutdown.
+Sticky MAC yang disimpan perlu diperbarui bila perangkat sah diganti.

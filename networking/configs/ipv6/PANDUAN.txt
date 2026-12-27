@@ -1,0 +1,61 @@
+# IPv6 & routing dasar
+
+Alamat /64, gateway, static route IPv6.
+
+TOPOLOGI
+PC-A ─ SW1 ─ R1 G0/1 ═══ G0/1 R2 ─ SW2 ─ PC-B
+
+TABEL IP
+R1 | G0/0 | 2001:db8:10::1 | /64 | —
+R1 | G0/1 | 2001:db8:12::1 | /64 | —
+R2 | G0/1 | 2001:db8:12::2 | /64 | —
+R2 | G0/0 | 2001:db8:20::1 | /64 | —
+PC-A | Fa0 | 2001:db8:10::10 | /64 | 2001:db8:10::1
+PC-B | Fa0 | 2001:db8:20::10 | /64 | 2001:db8:20::1
+
+LANGKAH
+1. Bangun topologi dua router seperti static IPv4, tapi isi IPv6 static di PC.
+2. Aktifkan IPv6 unicast routing pada router dan berikan IPv6 per interface.
+3. Tambahkan route IPv6 ke jaringan remote.
+
+=== R1 · static IPv6 ===
+enable
+conf t
+ipv6 unicast-routing
+interface g0/0
+ ipv6 address 2001:db8:10::1/64
+ no shutdown
+exit
+interface g0/1
+ ipv6 address 2001:db8:12::1/64
+ no shutdown
+exit
+ipv6 route 2001:db8:20::/64 2001:db8:12::2
+end
+copy running-config startup-config
+
+=== R2 · static IPv6 ===
+enable
+conf t
+ipv6 unicast-routing
+interface g0/0
+ ipv6 address 2001:db8:20::1/64
+ no shutdown
+exit
+interface g0/1
+ ipv6 address 2001:db8:12::2/64
+ no shutdown
+exit
+ipv6 route 2001:db8:10::/64 2001:db8:12::1
+end
+copy running-config startup-config
+
+VERIFIKASI
+show ipv6 interface brief
+show ipv6 route
+PC-A: ping 2001:db8:20::10
+HASIL: PC-A bisa mengakses PC-B melalui IPv6.
+
+JIKA GAGAL
+PC harus memiliki prefix /64 dan gateway satu link.
+Jika menggunakan link-local sebagai next hop, sertakan outgoing interface.

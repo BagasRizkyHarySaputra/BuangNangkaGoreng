@@ -1,0 +1,58 @@
+# DHCP relay (ip helper-address)
+
+DHCP terpusat untuk LAN yang berbeda subnet.
+
+TOPOLOGI
+PC-A ─ SW1 ─ G0/0 R1 G0/1 ═══ G0/1 R2 (DHCP server)
+
+TABEL IP
+R1 | G0/0 | 192.168.10.1 | /24 | —
+R1 | G0/1 | 10.0.0.1 | /30 | —
+R2 | G0/1 | 10.0.0.2 | /30 | —
+PC-A | Fa0 | DHCP | /24 | 192.168.10.1
+
+LANGKAH
+1. Buat topologi atau pakai dua router dari lab Static, dengan LAN10 pada R1. Jangan aktifkan DHCP lokal R1 untuk LAN10.
+2. R1 menangkap DHCP broadcast dari klien di G0/0; R2 membalas lewat rute ke LAN10.
+3. Ubah PC menjadi DHCP.
+
+=== R1 · gateway, transit, relay ===
+enable
+conf t
+interface g0/0
+ ip address 192.168.10.1 255.255.255.0
+ ip helper-address 10.0.0.2
+ no shutdown
+exit
+interface g0/1
+ ip address 10.0.0.1 255.255.255.252
+ no shutdown
+exit
+end
+
+=== R2 · DHCP + route balik ===
+enable
+conf t
+interface g0/1
+ ip address 10.0.0.2 255.255.255.252
+ no shutdown
+exit
+ip route 192.168.10.0 255.255.255.0 10.0.0.1
+service dhcp
+ip dhcp excluded-address 192.168.10.1 192.168.10.20
+ip dhcp pool REMOTE10
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+exit
+end
+copy running-config startup-config
+
+VERIFIKASI
+R2: show ip dhcp binding
+R1: show running-config
+PC: ipconfig /all
+HASIL: Alamat DHCP berasal dari R2 walaupun client ada di LAN R1.
+
+JIKA GAGAL
+Helper ada di sisi klien, bukan transit.
+Pastikan server DHCP punya route balik ke network klien.

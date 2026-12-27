@@ -1,0 +1,57 @@
+# STP & Rapid PVST+
+
+Cegah loop switching dan pilih root bridge.
+
+TOPOLOGI
+          SW1 (root)
+         ╱          ╲
+       SW2 ───────── SW3
+
+TABEL IP
+—
+
+LANGKAH
+1. Buat tiga switch 2960 dengan link segitiga. Gunakan Fa0/23–24 atau Gi0/1–2 sesuai perangkat.
+2. Untuk lab ini gunakan VLAN 1 dan mode Rapid PVST+ pada semua switch jika didukung.
+3. Pilih SW1 sebagai root untuk VLAN 1; SW2 secondary.
+4. Tunggu konvergensi, periksa port forwarding dan alternate/blocking.
+
+=== Semua switch · mode ===
+enable
+conf t
+spanning-tree mode rapid-pvst
+end
+
+=== SW1 · root ===
+enable
+conf t
+spanning-tree vlan 1 root primary
+end
+copy running-config startup-config
+
+=== SW2 · secondary ===
+enable
+conf t
+spanning-tree vlan 1 root secondary
+end
+copy running-config startup-config
+
+=== Port end device saja · opsional ===
+CATATAN: Gunakan hanya jika Fa0/1 terhubung PC, bukan switch.
+enable
+conf t
+interface fa0/1
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+end
+
+VERIFIKASI
+show spanning-tree vlan 1
+show spanning-tree summary
+HASIL: SW1 root, satu jalur redundan non-forwarding; putus salah satu link dan amati reconvergence.
+
+JIKA GAGAL
+Jangan menonaktifkan STP untuk mengatasi port oranye.
+PortFast tidak boleh digunakan pada link switch-to-switch biasa.
+Jika rapid-pvst tidak tersedia, gunakan PVST default.

@@ -1,0 +1,52 @@
+# EIGRP IPv4
+
+Routing dinamis Cisco berbasis DUAL.
+
+TOPOLOGI
+LAN10 ─ R1 ── 10.0.0.0/30 ── R2 ─ LAN20
+
+TABEL IP
+—
+
+LANGKAH
+1. Gunakan topologi dua router Static Routing yang interface-nya sudah dikonfigurasi.
+2. Hapus static/default route serta protokol RIP/OSPF sebelumnya.
+3. Jalankan classic EIGRP AS 100 pada dua router; LAN dibuat passive.
+
+=== R1 · EIGRP ===
+enable
+conf t
+no router ospf 1
+no router rip
+no ip route 192.168.20.0 255.255.255.0 10.0.0.2
+router eigrp 100
+ network 10.0.0.0 0.0.0.3
+ network 192.168.10.0 0.0.0.255
+ no auto-summary
+ passive-interface g0/0
+end
+copy running-config startup-config
+
+=== R2 · EIGRP ===
+enable
+conf t
+no router ospf 1
+no router rip
+no ip route 192.168.10.0 255.255.255.0 10.0.0.1
+router eigrp 100
+ network 10.0.0.0 0.0.0.3
+ network 192.168.20.0 0.0.0.255
+ no auto-summary
+ passive-interface g0/0
+end
+copy running-config startup-config
+
+VERIFIKASI
+show ip eigrp neighbors
+show ip route eigrp
+show ip protocols
+HASIL: D route menuju LAN lawan dan neighbor aktif.
+
+JIKA GAGAL
+Pastikan AS number sama, subnet transit sama, interface tidak passive.
+Model IOS tertentu tidak mendukung semua fitur; gunakan router yang mendukung EIGRP.

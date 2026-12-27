@@ -1,0 +1,45 @@
+# DHCP server di router
+
+Otomatis berikan IP, mask, gateway, DNS kepada klien.
+
+TOPOLOGI
+PC-A ── [SW1] ── G0/0 [R1 · DHCP]
+
+TABEL IP
+R1 | G0/0 | 192.168.10.1 | /24 | —
+PC-A | Fa0 | DHCP (.21–.254) | /24 | 192.168.10.1
+
+LANGKAH
+1. Gunakan topologi satu LAN. Konfigurasi R1 dengan IP gateway.
+2. Reserve .1–.20; buat pool LAN10. DNS contoh 8.8.8.8 tidak berarti internet tersedia di simulator.
+3. PC → Desktop → IP Configuration → DHCP.
+
+=== R1 · interface + DHCP ===
+enable
+conf t
+hostname R1
+interface g0/0
+ ip address 192.168.10.1 255.255.255.0
+ no shutdown
+exit
+service dhcp
+ip dhcp excluded-address 192.168.10.1 192.168.10.20
+ip dhcp pool LAN10
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 8.8.8.8
+exit
+end
+copy running-config startup-config
+
+VERIFIKASI
+show ip dhcp binding
+show ip dhcp pool
+PC: ipconfig /all
+PC: ping 192.168.10.1
+HASIL: PC mendapat alamat dari pool, gateway 192.168.10.1.
+
+JIKA GAGAL
+PC masih 169.254.x.x/0.0.0.0: cek link dan DHCP mode.
+Jika DHCP di jaringan lain, perlu relay.
+Jangan eksklusi seluruh rentang atau mencampur pool subnet.

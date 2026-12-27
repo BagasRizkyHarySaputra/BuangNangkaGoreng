@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Handbook Cisco Packet Tracer berbahasa Indonesia, berisi konfigurasi, subnetting, routing, switching, keamanan dan lab akhir untuk latihan ARA 8.0.">
+<meta name="theme-color" content="#111923"><title>ARA 8.0 · Networking Handbook</title>
+<link rel="stylesheet" href="style.css"><script defer src="lessons.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Lewati navigasi</a>
+<header class="topbar">
+<button class="icon-button menu" id="menuBtn" aria-label="Buka menu" aria-expanded="false">☰</button>
+<a class="brand" href="#home"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span>net<span class="brand-accent">lab.</span><small>ARA 8.0</small></span></a>
+<div class="top-center"><span class="top-label">CISCO PACKET TRACER</span></div>
+<button class="search-trigger" id="openSearch"><span aria-hidden="true">⌕</span><span>Cari materi atau command</span><kbd>/</kbd></button>
+<button class="icon-button theme-toggle" id="themeBtn" aria-label="Ubah tema" title="Ubah tema">☼</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="progress-area"><div><span>Progres belajar</span><strong id="progressCount">0/28</strong></div><div class="progress-track"><div id="progressBar"></div></div></div>
+<nav id="nav"></nav>
+<div class="sidebar-footer">Konfigurasi lab lokal, bukan jaringan produksi.</div>
+</aside>
+<div class="mobile-backdrop" id="backdrop"></div>
+<main id="main" tabindex="-1"><noscript>Aktifkan JavaScript untuk menggunakan handbook ini.</noscript><div id="page"></div></main>
+<aside class="toc" id="toc" aria-label="Daftar isi halaman"></aside>
+</div>
+<dialog id="searchDlg"><div class="dialog-top"><span aria-hidden="true">⌕</span><input type="search" id="globalSearch" placeholder="Cari VLAN, ip route, subnet..." autocomplete="off" aria-label="Cari materi"><button id="closeSearch" class="icon-button" aria-label="Tutup pencarian">×</button></div><div id="searchResults" class="search-results"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

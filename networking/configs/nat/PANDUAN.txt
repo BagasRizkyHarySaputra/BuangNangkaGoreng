@@ -1,0 +1,66 @@
+# NAT overload / PAT
+
+Terjemahkan banyak IP privat menjadi IP WAN router.
+
+TOPOLOGI
+PC-A ─ SW1 ─ G0/0 EDGE G0/1 ═══ G0/0 ISP G0/1 ─ Server-PT
+
+TABEL IP
+EDGE | G0/0 | 192.168.10.1 | /24 | —
+EDGE | G0/1 | 203.0.113.2 | /30 | —
+ISP | G0/0 | 203.0.113.1 | /30 | —
+ISP | G0/1 | 198.51.100.1 | /24 | —
+Server | Fa0 | 198.51.100.10 | /24 | 198.51.100.1
+PC-A | Fa0 | 192.168.10.10 | /24 | 192.168.10.1
+
+LANGKAH
+1. Buat jaringan WAN simulasi; IP dokumentasi bukan internet sungguhan.
+2. Konfigurasi gateway dan WAN EDGE, default route ke ISP.
+3. Atur ISP dan Server-PT, nyalakan HTTP jika ingin tes web.
+4. Dari PC-A ping atau akses server; cek NAT translations segera setelah menghasilkan trafik.
+
+=== EDGE · PAT ===
+enable
+conf t
+hostname EDGE
+interface g0/0
+ ip address 192.168.10.1 255.255.255.0
+ ip nat inside
+ no shutdown
+exit
+interface g0/1
+ ip address 203.0.113.2 255.255.255.252
+ ip nat outside
+ no shutdown
+exit
+access-list 1 permit 192.168.10.0 0.0.0.255
+ip nat inside source list 1 interface g0/1 overload
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+end
+copy running-config startup-config
+
+=== ISP · jaringan WAN simulasi ===
+enable
+conf t
+hostname ISP
+interface g0/0
+ ip address 203.0.113.1 255.255.255.252
+ no shutdown
+exit
+interface g0/1
+ ip address 198.51.100.1 255.255.255.0
+ no shutdown
+end
+copy running-config startup-config
+
+VERIFIKASI
+PC-A: ping 198.51.100.10
+EDGE: show ip nat translations
+EDGE: show ip nat statistics
+EDGE: show ip route
+HASIL: Inside local 192.168.10.10 diterjemahkan ke inside global 203.0.113.2.
+
+JIKA GAGAL
+Pastikan inside/outside tidak terbalik.
+Cek default route, mask, ACL NAT cocok dengan subnet sumber, serta gateway server.
+NAT entries dinamis bisa hilang setelah idle.

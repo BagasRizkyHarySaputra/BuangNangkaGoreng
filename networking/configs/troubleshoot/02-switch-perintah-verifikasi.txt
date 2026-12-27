@@ -1,0 +1,7 @@
+enable
+show vlan brief
+show interfaces trunk
+show mac address-table
+show spanning-tree
+show etherchannel summary
+show port-security
