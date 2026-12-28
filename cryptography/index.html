@@ -1,22 +1,292 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>CryptoLab — ARA 8.0</title>
-<meta name="description" content="Knowledge base dan laboratorium Cryptography untuk belajar ARA 8.0."/>
-<link rel="stylesheet" href="./style.css"/>
-<script src="./content.js" defer></script><script src="./app.js?v=hands-on-50" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CryptoSheet — RSA reference · ARA 8.0</title>
+<meta name="description" content="Cheatsheet RSA dan kriptografi berbahasa Indonesia: rumus dasar, taksonomi risiko, istilah cryptanalysis, dan mitigasi.">
+<link rel="stylesheet" href="./style.css?v=cheatsheet-1">
+<script src="./app.js?v=cheatsheet-1" defer></script>
 </head>
 <body>
+<a href="#main" class="skip-link">Lewati navigasi</a>
 <aside id="sidebar">
- <a class="brand" href="#home"><div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 15 L16 4 27 15 16 26Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 16 L14 20 22 12" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></div><div>Crypto<span>Lab</span><small>ARA 8.0 • Study vault</small></div></a>
- <div class="searchbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="search" placeholder="Cari rumus, materi, kode..." aria-label="Cari materi"/><kbd> / </kbd></div>
- <nav id="nav" aria-label="Navigasi materi"></nav>
- <div class="sidebar-foot"><div class="progressline"><span>Progres belajar</span><strong id="progressLabel">0%</strong></div><div class="progressbar"><i id="progressFill"></i></div><small id="progressCount"></small></div>
+  <button type="button" id="close-nav" aria-label="Tutup menu">×</button><a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">∑</span><span>Crypto<span class="accent">Sheet</span><small>ARA 8.0 · Reference</small></span></a>
+  <div class="searchbox">
+    <label class="sr-only" for="search">Cari istilah kriptografi</label>
+    <input id="search" type="search" placeholder="Cari nama / istilah..." autocomplete="off"/>
+    <kbd aria-hidden="true">/</kbd>
+  </div><button type="button" id="show-results">Lihat hasil</button>
+  <nav id="nav" aria-label="Daftar isi">
+    <a href="#overview">Ringkasan</a>
+    <a href="#rsa">Rumus RSA</a>
+    <a href="#math">Matematika modular</a>
+    <div class="nav-heading">RSA cryptanalysis</div>
+    <a href="#analysis">Indeks <span>52</span></a>
+    <a href="#factorization">Faktorisasi &amp; struktur modulus<span>12</span></a>
+<a href="#key-security">Kunci &amp; parameter<span>11</span></a>
+<a href="#message-security">Aljabar &amp; encoding pesan<span>9</span></a>
+<a href="#protocol">Padding, oracle &amp; protokol<span>8</span></a>
+<a href="#signature">Tanda tangan &amp; verifikasi<span>5</span></a>
+<a href="#implementation">Side-channel &amp; fault<span>7</span></a>
+    <div class="nav-heading">Referensi</div>
+    <a href="#crypto">Kriptografi umum</a>
+    <a href="#standards">Standar & bacaan</a>
+  </nav>
+  <div class="sidebar-foot"><a href="../">Study Vault</a><a href="../networking/">Networking ↗</a></div>
 </aside>
+<div id="backdrop" aria-hidden="true"></div>
 <div class="shell">
- <header><div class="head-left"><button id="menu" aria-label="Buka menu">☰</button><span id="crumb">Workspace / Overview</span></div><div class="head-right"><button id="theme" class="icon-btn" aria-label="Ganti tema">◐</button><span class="live"><i></i> Lokal di browser</span></div></header>
- <main id="main" tabindex="-1"></main>
+  <header class="topbar">
+    <div class="head-left"><button id="menu" aria-label="Buka menu" aria-expanded="false" aria-controls="sidebar">☰</button><span>Cryptography / Reference</span></div>
+    <div class="head-right"><button type="button" id="print" title="Cetak atau simpan PDF">Cetak</button><button type="button" id="theme" aria-label="Ganti tema" aria-pressed="false">◐</button></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div id="search-state" role="status" aria-live="polite" hidden><span id="search-result"></span><button id="clear-search" type="button">Bersihkan</button></div>
+    <section id="overview" class="intro no-search">
+      <div class="intro-text"><p class="eyebrow">Cheatsheet · Cryptography</p><h1>RSA <span class="accent">reference.</span></h1><p>Rumus inti dan taksonomi 52 istilah, metode kriptanalisis, serta risiko implementasi RSA. Referensi ringkas untuk memahami konsep, dampak keamanan, dan pencegahannya.</p><a class="primary-link" href="#analysis">Buka indeks RSA</a></div>
+      <div class="formula-strip"><span>RSA · matematika dasar</span><code>n = p × q</code><code>ed ≡ 1 (mod λ(n))</code><code>c = mᵉ mod n</code><small>Operasi mentah ≠ skema enkripsi lengkap.</small></div>
+    </section>
+    <section id="rsa" data-search-section><div class="section-heading"><div><p class="eyebrow">Fondasi</p><h2>Rumus RSA</h2><p>Notasi untuk RSA dua prima berbeda dan hubungannya.</p></div></div><div class="formula-grid"><article class="formula-card" data-searchable><h3>Modulus RSA</h3><code>n = p × q</code><p>Untuk RSA dua prima yang berbeda; p dan q merupakan komponen privat.</p></article><article class="formula-card" data-searchable><h3>Euler totient</h3><code>φ(n) = (p − 1)(q − 1)</code><p>Berlaku untuk modulus hasil kali dua prima berbeda.</p></article><article class="formula-card" data-searchable><h3>Carmichael function</h3><code>λ(n) = lcm(p − 1, q − 1)</code><p>Periode eksponen grup unit modulo n pada RSA dua prima.</p></article><article class="formula-card" data-searchable><h3>Eksponen publik</h3><code>gcd(e, λ(n)) = 1</code><p>e harus memiliki invers perkalian modulo λ(n).</p></article><article class="formula-card" data-searchable><h3>Eksponen privat</h3><code>e × d ≡ 1 (mod λ(n))</code><p>Relasi matematis eksponen publik dan privat.</p></article><article class="formula-card" data-searchable><h3>Operasi publik RSA</h3><code>c = mᵉ mod n</code><p>Notasi operasi matematika RSA, bukan skema enkripsi lengkap.</p></article><article class="formula-card" data-searchable><h3>Operasi privat RSA</h3><code>m = cᵈ mod n</code><p>Operasi matematika RSA untuk representasi yang valid.</p></article><article class="formula-card" data-searchable><h3>Pasangan kunci</h3><code>Public: (n, e)   Private: d, p, q, …</code><p>Komponen CRT privat juga wajib dilindungi.</p></article></div><p class="callout no-search">RSAES-OAEP digunakan sebagai skema enkripsi; RSASSA-PSS digunakan sebagai skema tanda tangan. Raw RSA tidak menggantikan skema tersebut. Lihat RFC 8017 di bagian standar.</p></section>
+    <section id="math" data-search-section><div class="section-heading"><div><p class="eyebrow">Fondasi</p><h2>Matematika modular</h2></div></div><div class="formula-grid"><article class="formula-card" data-searchable><h3>Congruence / modulo</h3><code>a ≡ b (mod n)</code><p>a dan b memiliki sisa bagi yang sama modulo n.</p></article><article class="formula-card" data-searchable><h3>GCD</h3><code>gcd(a, b)</code><p>Faktor pembagi positif persekutuan terbesar.</p></article><article class="formula-card" data-searchable><h3>LCM</h3><code>lcm(a, b)</code><p>Kelipatan persekutuan positif terkecil.</p></article><article class="formula-card" data-searchable><h3>Modular inverse</h3><code>a × a⁻¹ ≡ 1 (mod n)</code><p>Invers ada jika a dan n relatif prima.</p></article><article class="formula-card" data-searchable><h3>Chinese remainder theorem</h3><code>CRT</code><p>Untuk modulus saling koprima, sistem kongruensi memiliki satu kelas solusi modulo hasil kali modulus.</p></article><article class="formula-card" data-searchable><h3>Euler's theorem</h3><code>a^φ(n) ≡ 1 (mod n)</code><p>Berlaku bila gcd(a, n) = 1.</p></article></div></section>
+    <section id="analysis" class="no-search"><div class="section-heading"><div><p class="eyebrow">RSA cryptanalysis</p><h2>Indeks berdasarkan keluarga</h2><p>Istilah dalam satu keluarga dapat saling beririsan. Daftar ini tidak mengklaim mencakup setiap publikasi cryptanalysis.</p></div></div><div class="category-grid"><a class="category" href="#factorization"><span class="category-count">12 istilah</span><strong>Faktorisasi &amp; struktur modulus</strong><span>Metode matematika yang menjelaskan mengapa ukuran dan struktur modulus penting; bukan prosedur pemulihan kunci.</span></a><a class="category" href="#key-security"><span class="category-count">11 istilah</span><strong>Kunci &amp; parameter</strong><span>Literatur mengenai kualitas pembangkitan, eksponen, dan perlindungan komponen privat.</span></a><a class="category" href="#message-security"><span class="category-count">9 istilah</span><strong>Aljabar &amp; encoding pesan</strong><span>Keluarga kelemahan dari memperlakukan operasi matematika RSA sebagai skema enkripsi lengkap.</span></a><a class="category" href="#protocol"><span class="category-count">8 istilah</span><strong>Padding, oracle &amp; protokol</strong><span>Ancaman pada desain antarmuka dekripsi dan interoperabilitas protokol.</span></a><a class="category" href="#signature"><span class="category-count">5 istilah</span><strong>Tanda tangan &amp; verifikasi</strong><span>Risiko khusus desain skema tanda tangan RSA dan implementasi verifier.</span></a><a class="category" href="#implementation"><span class="category-count">7 istilah</span><strong>Side-channel &amp; fault</strong><span>Keluarga ancaman terhadap implementasi fisik dan perangkat lunak, bukan RSA sebagai identitas matematika.</span></a></div></section>
+    <section id="factorization" class="catalog-section" data-search-section>
+<div class="section-heading"><div><p class="eyebrow">RSA · 12 istilah</p><h2>Faktorisasi &amp; struktur modulus</h2><p>Metode matematika yang menjelaskan mengapa ukuran dan struktur modulus penting; bukan prosedur pemulihan kunci.</p></div><a class="quiet-link" href="#analysis">Ke indeks ↑</a></div>
+<div class="catalog">
+<article class="entry" id="factorization-fermat-factorization" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#factorization-fermat-factorization">Fermat factorization</a></h3><p>Fermat; difference of squares</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Metode faktorisasi yang memanfaatkan selisih dua kuadrat.</dd></div><div><dt>Dampak</dt><dd>Struktur bilangan yang tidak tepat dapat melemahkan modulus.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan generator prima yang memenuhi standar dan hindari struktur buatan.</dd></div></dl>
+</article>
+<article class="entry" id="factorization-trial-division" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#factorization-trial-division">Trial division</a></h3><p>Trial division; brute-force factorization</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Pembagian berulang sebagai metode elementer dalam teori bilangan.</dd></div><div><dt>Dampak</dt><dd>Modulus yang terlalu kecil atau berkualitas rendah tidak memiliki margin keamanan yang memadai.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan ukuran kunci yang disetujui kebijakan keamanan.</dd></div></dl>
+</article>
+<article class="entry" id="factorization-pollard-s-rho" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#factorization-pollard-s-rho">Pollard's rho</a></h3><p>Rho factorization</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Metode faktorisasi probabilistik berbasis perilaku barisan modular.</dd></div><div><dt>Dampak</dt><dd>Faktor yang tidak memiliki margin keamanan cukup mengurangi keamanan RSA.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan pembangkitan kunci yang teruji.</dd></div></dl>
+</article>
+<article class="entry" id="factorization-pollard-s-p-1" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#factorization-pollard-s-p-1">Pollard's p−1</a></h3><p>p-1 factorization</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Metode teori bilangan berbasis struktur grup perkalian modular.</dd></div><div><dt>Dampak</dt><dd>Struktur aritmetika tertentu dapat menurunkan kompleksitas faktorisasi.</dd></div><div><dt>Mitigasi</dt><dd>Hindari konstruksi prima ad hoc; ikuti standar pembangkitan kunci.</dd></div></dl>
+</article>
+<article class="entry" id="factorization-williams-p-1" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#factorization-williams-p-1">Williams p+1</a></h3><p>p+1 factorization</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Keluarga metode faktorisasi yang menggunakan barisan Lucas.</dd></div><div><dt>Dampak</dt><dd>Struktur bilangan khusus dapat mengurangi margin keamanan.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan prosedur pembangkitan dan validasi kunci standar.</dd></div></dl>
+</article>
+<article class="entry" id="factorization-elliptic-curve-method" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#factorization-elliptic-curve-method">Elliptic curve method</a></h3><p>ECM; Lenstra</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Metode faktorisasi menggunakan kurva eliptik di aritmetika modular.</dd></div><div><dt>Dampak</dt><dd>Keamanan modulus dapat dipengaruhi oleh ukuran faktor individualnya.</dd></div><div><dt>Mitigasi</dt><dd>Pastikan seluruh faktor memenuhi persyaratan ukuran dan validasi.</dd></div></dl>
+</article>
+<article class="entry" id="factorization-quadratic-sieve" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#factorization-quadratic-sieve">Quadratic sieve</a></h3><p>QS; MPQS</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Algoritme faktorisasi berbasis hubungan kuadrat kongruen.</dd></div><div><dt>Dampak</dt><dd>Menjadi acuan perkembangan kemampuan faktorisasi.</dd></div><div><dt>Mitigasi</dt><dd>Terapkan ukuran kunci yang sesuai masa perlindungan.</dd></div></dl>
+</article>
+<article class="entry" id="factorization-general-number-field-sieve" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#factorization-general-number-field-sieve">General number field sieve</a></h3><p>GNFS; NFS</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Keluarga algoritme faktorisasi bilangan bulat berskala besar.</dd></div><div><dt>Dampak</dt><dd>Menjadi dasar estimasi kekuatan RSA terhadap faktorisasi klasik.</dd></div><div><dt>Mitigasi</dt><dd>Ikuti rekomendasi ukuran kunci yang berlaku.</dd></div></dl>
+</article>
+<article class="entry" id="factorization-special-number-field-sieve" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#factorization-special-number-field-sieve">Special number field sieve</a></h3><p>SNFS</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Varian number field sieve untuk struktur bilangan tertentu.</dd></div><div><dt>Dampak</dt><dd>Modulus berstruktur khusus dapat memiliki margin keamanan lebih rendah.</dd></div><div><dt>Mitigasi</dt><dd>Hindari modulus dengan bentuk buatan yang tidak ditinjau.</dd></div></dl>
+</article>
+<article class="entry" id="factorization-perfect-powers-repeated-primes" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#factorization-perfect-powers-repeated-primes">Perfect powers &amp; repeated primes</a></h3><p>Repeated prime; perfect power</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Modulus dengan faktor berulang berbeda dari modulus RSA dua prima independen.</dd></div><div><dt>Dampak</dt><dd>Struktur kunci yang keliru dapat mengurangi kekuatan dan merusak asumsi keamanan.</dd></div><div><dt>Mitigasi</dt><dd>Validasi ketentuan mengenai faktor prima dalam pembangkitan kunci.</dd></div></dl>
+</article>
+<article class="entry" id="factorization-multi-prime-rsa" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#factorization-multi-prime-rsa">Multi-prime RSA</a></h3><p>Multi-prime; multi-power; Takagi RSA</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Varian akademik atau standar tertentu dengan struktur modulus dan operasi privat yang berbeda.</dd></div><div><dt>Dampak</dt><dd>Kekuatan dan tuntutan validasi tidak selalu sama dengan RSA dua prima.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan hanya bentuk yang didukung dan ditinjau oleh standar serta library.</dd></div></dl>
+</article>
+<article class="entry" id="factorization-unbalanced-modulus" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#factorization-unbalanced-modulus">Unbalanced modulus</a></h3><p>Unbalanced primes; weak modulus</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Istilah untuk struktur modulus dengan faktor yang sangat tidak seimbang.</dd></div><div><dt>Dampak</dt><dd>Estimasi kekuatan tidak cukup dilihat dari panjang total modulus.</dd></div><div><dt>Mitigasi</dt><dd>Ikuti batas ukuran faktor dan validasi pembangkitan kunci.</dd></div></dl>
+</article>
+</div></section>
+<section id="key-security" class="catalog-section" data-search-section>
+<div class="section-heading"><div><p class="eyebrow">RSA · 11 istilah</p><h2>Kunci &amp; parameter</h2><p>Literatur mengenai kualitas pembangkitan, eksponen, dan perlindungan komponen privat.</p></div><a class="quiet-link" href="#analysis">Ke indeks ↑</a></div>
+<div class="catalog">
+<article class="entry" id="key-security-shared-prime-common-factor" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#key-security-shared-prime-common-factor">Shared-prime / common factor</a></h3><p>Shared prime; common factor; batch GCD</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Keluarga kegagalan independensi antar pasangan kunci RSA.</dd></div><div><dt>Dampak</dt><dd>Satu masalah pembangkitan dapat memengaruhi lebih dari satu kunci.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan CSPRNG yang andal, audit inventaris kunci sendiri, dan rotasi kunci terdampak.</dd></div></dl>
+</article>
+<article class="entry" id="key-security-common-modulus" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#key-security-common-modulus">Common modulus</a></h3><p>Modulus reuse; shared modulus</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Penggunaan modulus yang sama lintas pasangan kunci melanggar pemisahan yang diharapkan.</dd></div><div><dt>Dampak</dt><dd>Hubungan antarkunci dapat merusak isolasi dan kerahasiaan.</dd></div><div><dt>Mitigasi</dt><dd>Buat pasangan kunci independen, jangan pakai ulang modulus.</dd></div></dl>
+</article>
+<article class="entry" id="key-security-wiener-s-attack" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#key-security-wiener-s-attack">Wiener's attack</a></h3><p>Wiener; continued fractions</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Hasil cryptanalysis klasik mengenai keamanan pemilihan eksponen privat.</dd></div><div><dt>Dampak</dt><dd>Eksponen privat yang tidak memenuhi persyaratan dapat membahayakan private key.</dd></div><div><dt>Mitigasi</dt><dd>Jangan memilih eksponen privat secara manual; gunakan key generation standar.</dd></div></dl>
+</article>
+<article class="entry" id="key-security-boneh-durfee" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#key-security-boneh-durfee">Boneh–Durfee</a></h3><p>Boneh Durfee; lattice attack</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Riset berbasis lattice mengenai keamanan pilihan eksponen RSA.</dd></div><div><dt>Dampak</dt><dd>Parameter privat yang buruk mengurangi margin keamanan.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan distribusi parameter yang ditentukan oleh pembangkitan kunci standar.</dd></div></dl>
+</article>
+<article class="entry" id="key-security-partial-key-exposure" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#key-security-partial-key-exposure">Partial key exposure</a></h3><p>Key leakage; partial bits; MSB; LSB</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Keluarga riset tentang pengaruh informasi parsial dari material rahasia.</dd></div><div><dt>Dampak</dt><dd>Kebocoran yang terlihat kecil dapat berdampak jauh lebih besar dari ukurannya.</dd></div><div><dt>Mitigasi</dt><dd>Lindungi memori, log, berkas kunci dan backup; rotasi jika terjadi eksposur.</dd></div></dl>
+</article>
+<article class="entry" id="key-security-crt-parameter-exposure" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#key-security-crt-parameter-exposure">CRT parameter exposure</a></h3><p>CRT RSA; dP; dQ; qInv</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Material privat tambahan dalam representasi RSA berbasis CRT.</dd></div><div><dt>Dampak</dt><dd>Komponen optimasi privat tetap merupakan data rahasia.</dd></div><div><dt>Mitigasi</dt><dd>Perlakukan seluruh private key dan komponen CRT sebagai rahasia.</dd></div></dl>
+</article>
+<article class="entry" id="key-security-private-exponent-exposure" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#key-security-private-exponent-exposure">Private exponent exposure</a></h3><p>Private key disclosure; d leakage</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Kegagalan penyimpanan atau pengelolaan material kunci.</dd></div><div><dt>Dampak</dt><dd>Kerahasiaan informasi yang dilindungi atau keaslian tanda tangan dapat hilang.</dd></div><div><dt>Mitigasi</dt><dd>Cabut dan ganti kunci, audit akses, serta lindungi material dalam penyimpanan aman.</dd></div></dl>
+</article>
+<article class="entry" id="key-security-totient-exposure" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#key-security-totient-exposure">Totient exposure</a></h3><p>Totient leakage; phi; lambda</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Nilai fungsi aritmetika privat yang berkaitan dengan struktur modulus.</dd></div><div><dt>Dampak</dt><dd>Membocorkan nilai internal dapat merusak jaminan keamanan pasangan kunci.</dd></div><div><dt>Mitigasi</dt><dd>Jangan mengekspos parameter pembangkitan privat dalam debug maupun telemetry.</dd></div></dl>
+</article>
+<article class="entry" id="key-security-weak-rng" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#key-security-weak-rng">Weak RNG</a></h3><p>Predictable primes; RNG failure; low entropy</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Generator angka acak yang buruk mengurangi independensi dan ketidakpastian material kunci.</dd></div><div><dt>Dampak</dt><dd>Banyak kunci dapat terdampak oleh kegagalan sumber entropi yang sama.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan CSPRNG sistem, library teruji dan kesehatan sumber entropi.</dd></div></dl>
+</article>
+<article class="entry" id="key-security-roca" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#key-security-roca">ROCA</a></h3><p>Return of Coppersmith's Attack; structured key generation</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Contoh historis kerentanan dalam pembangkitan prima RSA yang menghasilkan struktur tidak diinginkan.</dd></div><div><dt>Dampak</dt><dd>Kunci yang dibuat oleh implementasi rentan kehilangan margin keamanan yang diharapkan.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan implementasi yang telah diperbaiki dan ganti kunci yang terdampak.</dd></div></dl>
+</article>
+<article class="entry" id="key-security-invalid-rsa-parameters" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#key-security-invalid-rsa-parameters">Invalid RSA parameters</a></h3><p>Invalid exponent; non-invertible; malformed key</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Parameter yang tidak memenuhi invariant matematis RSA.</dd></div><div><dt>Dampak</dt><dd>Korektitas dan keamanan operasi tidak dapat diasumsikan.</dd></div><div><dt>Mitigasi</dt><dd>Validasi kunci saat pembuatan atau impor melalui implementasi teruji.</dd></div></dl>
+</article>
+</div></section>
+<section id="message-security" class="catalog-section" data-search-section>
+<div class="section-heading"><div><p class="eyebrow">RSA · 9 istilah</p><h2>Aljabar &amp; encoding pesan</h2><p>Keluarga kelemahan dari memperlakukan operasi matematika RSA sebagai skema enkripsi lengkap.</p></div><a class="quiet-link" href="#analysis">Ke indeks ↑</a></div>
+<div class="catalog">
+<article class="entry" id="message-security-textbook-rsa" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#message-security-textbook-rsa">Textbook RSA</a></h3><p>Raw RSA; deterministic encryption</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Operasi RSA dasar bersifat deterministik dan tidak menyediakan keamanan enkripsi modern dengan sendirinya.</dd></div><div><dt>Dampak</dt><dd>Pesan dan hubungan antaroperasi tidak terlindungi secara memadai.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan skema RSAES-OAEP yang diimplementasikan secara benar.</dd></div></dl>
+</article>
+<article class="entry" id="message-security-small-public-exponent" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#message-security-small-public-exponent">Small public exponent</a></h3><p>Low public exponent; low-e</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Keluarga penelitian mengenai eksponen publik dan rancangan representasi pesan.</dd></div><div><dt>Dampak</dt><dd>Pemakaian parameter atau encoding tidak aman dapat melanggar asumsi kerahasiaan.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan konfigurasi standar dan encoding kriptografis modern.</dd></div></dl>
+</article>
+<article class="entry" id="message-security-hastad-s-broadcast" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#message-security-hastad-s-broadcast">Håstad's broadcast</a></h3><p>Hastad; broadcast attack</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Cryptanalysis klasik atas hubungan algebraik dalam penggunaan RSA berulang.</dd></div><div><dt>Dampak</dt><dd>Kerahasiaan bergantung pada desain skema, bukan hanya perbedaan kunci.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan skema enkripsi dengan randomisasi yang benar.</dd></div></dl>
+</article>
+<article class="entry" id="message-security-franklin-reiter" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#message-security-franklin-reiter">Franklin–Reiter</a></h3><p>Related-message; Franklin Reiter</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Riset yang membahas relasi matematis antarpesan dalam RSA.</dd></div><div><dt>Dampak</dt><dd>Keterkaitan yang tidak terlindungi dapat melemahkan kerahasiaan.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan encoding acak yang distandardisasi; jangan merancang padding sendiri.</dd></div></dl>
+</article>
+<article class="entry" id="message-security-coppersmith" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#message-security-coppersmith">Coppersmith</a></h3><p>Small-root; lattice; stereotyped message</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Keluarga hasil matematika mengenai akar polinomial modular dan cryptanalysis.</dd></div><div><dt>Dampak</dt><dd>Struktur matematis tambahan pada parameter atau pesan dapat mengurangi margin keamanan.</dd></div><div><dt>Mitigasi</dt><dd>Hindari pola encoding atau pembangkitan kunci buatan.</dd></div></dl>
+</article>
+<article class="entry" id="message-security-short-weak-random-padding" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#message-security-short-weak-random-padding">Short / weak random padding</a></h3><p>Short pad; insufficient randomness</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Kegagalan menambahkan randomisasi yang cukup dalam skema RSA.</dd></div><div><dt>Dampak</dt><dd>Relasi yang seharusnya tersamarkan tetap dapat bertahan.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan OAEP dari library teruji dan sumber acak yang andal.</dd></div></dl>
+</article>
+<article class="entry" id="message-security-malleability" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#message-security-malleability">Malleability</a></h3><p>Multiplicative property; raw RSA</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Operasi RSA mentah memiliki struktur aljabar dan tidak menjamin integritas pesan.</dd></div><div><dt>Dampak</dt><dd>Perubahan data tidak selalu dapat dikenali sebagai manipulasi.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan skema enkripsi terstandar dan autentikasi di tingkat protokol.</dd></div></dl>
+</article>
+<article class="entry" id="message-security-deterministic-message-guessing" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#message-security-deterministic-message-guessing">Deterministic message guessing</a></h3><p>Dictionary; deterministic encryption</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Enkripsi deterministik tidak menyediakan indistinguishability yang diharapkan.</dd></div><div><dt>Dampak</dt><dd>Data yang mudah ditebak kehilangan kerahasiaan meskipun operasi RSA benar.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan encoding probabilistik dan skema hibrida yang sesuai.</dd></div></dl>
+</article>
+<article class="entry" id="message-security-rsa-cycling" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#message-security-rsa-cycling">RSA cycling</a></h3><p>Iterated RSA; cycle structure</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Kajian historis tentang struktur permutasi modular pada operasi RSA.</dd></div><div><dt>Dampak</dt><dd>Struktur operasi dasar tidak setara dengan jaminan keamanan skema yang lengkap.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan skema standar dan jangan mengandalkan pengulangan raw RSA sebagai proteksi.</dd></div></dl>
+</article>
+</div></section>
+<section id="protocol" class="catalog-section" data-search-section>
+<div class="section-heading"><div><p class="eyebrow">RSA · 8 istilah</p><h2>Padding, oracle &amp; protokol</h2><p>Ancaman pada desain antarmuka dekripsi dan interoperabilitas protokol.</p></div><a class="quiet-link" href="#analysis">Ke indeks ↑</a></div>
+<div class="catalog">
+<article class="entry" id="protocol-bleichenbacher" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#protocol-bleichenbacher">Bleichenbacher</a></h3><p>PKCS#1 v1.5; padding oracle</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Keluarga serangan historis yang berkaitan dengan perilaku validasi padding RSAES-PKCS1-v1_5.</dd></div><div><dt>Dampak</dt><dd>Respons sistem dapat mengungkap informasi yang seharusnya rahasia.</dd></div><div><dt>Mitigasi</dt><dd>Untuk rancangan baru, pilih OAEP; cegah perbedaan error yang bergantung pada data rahasia.</dd></div></dl>
+</article>
+<article class="entry" id="protocol-manger" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#protocol-manger">Manger</a></h3><p>OAEP oracle; Manger's attack</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Kajian serangan terhadap implementasi yang mengekspos perilaku internal decoding RSA.</dd></div><div><dt>Dampak</dt><dd>OAEP tidak mengatasi kebocoran dari implementasi yang keliru.</dd></div><div><dt>Mitigasi</dt><dd>Pakai library teruji, validasi konsisten, dan respons kegagalan seragam.</dd></div></dl>
+</article>
+<article class="entry" id="protocol-parity-bit-oracle" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#protocol-parity-bit-oracle">Parity / bit oracle</a></h3><p>LSB oracle; bit leakage</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Kelas kegagalan antarmuka yang mengeluarkan informasi parsial dari hasil privat.</dd></div><div><dt>Dampak</dt><dd>Informasi yang tampaknya kecil tetap merupakan kebocoran kriptografi.</dd></div><div><dt>Mitigasi</dt><dd>Pastikan operasi dekripsi tidak mengekspor hasil antara atau informasi parsial.</dd></div></dl>
+</article>
+<article class="entry" id="protocol-chosen-ciphertext-attack" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#protocol-chosen-ciphertext-attack">Chosen-ciphertext attack</a></h3><p>CCA; adaptive CCA</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Model ancaman ketika sistem menerima ciphertext tak tepercaya.</dd></div><div><dt>Dampak</dt><dd>Skema dan protokol perlu tetap aman dalam model interaksi yang sesuai.</dd></div><div><dt>Mitigasi</dt><dd>Pilih skema standar yang sesuai dan minimalkan permukaan dekripsi.</dd></div></dl>
+</article>
+<article class="entry" id="protocol-padding-error-leakage" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#protocol-padding-error-leakage">Padding error leakage</a></h3><p>Error oracle; error differentiation</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Perbedaan penanganan kegagalan decoding dapat membentuk kanal informasi.</dd></div><div><dt>Dampak</dt><dd>Pesan error atau timing dapat membocorkan keadaan internal.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan pola penanganan kegagalan yang konsisten dan implementasi constant-time.</dd></div></dl>
+</article>
+<article class="entry" id="protocol-cross-protocol-attacks" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#protocol-cross-protocol-attacks">Cross-protocol attacks</a></h3><p>DROWN; cross protocol; key reuse</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Kelemahan yang muncul dari interaksi beberapa protokol atau pemakaian material kunci lintas konteks.</dd></div><div><dt>Dampak</dt><dd>Keamanan satu layanan dapat terpengaruh oleh layanan lain yang berbagi material kunci.</dd></div><div><dt>Mitigasi</dt><dd>Pisahkan kunci antarprotokol; matikan protokol lama yang tidak aman.</dd></div></dl>
+</article>
+<article class="entry" id="protocol-downgrade-algorithm-confusion" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#protocol-downgrade-algorithm-confusion">Downgrade &amp; algorithm confusion</a></h3><p>Protocol downgrade; algorithm confusion</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Kegagalan menetapkan dan memverifikasi skema atau algoritme yang konsisten.</dd></div><div><dt>Dampak</dt><dd>Kebijakan kriptografi dapat dilemahkan oleh negosiasi atau konfigurasi keliru.</dd></div><div><dt>Mitigasi</dt><dd>Batasi algoritme yang disetujui dan ikat identitas algoritme pada protokol.</dd></div></dl>
+</article>
+<article class="entry" id="protocol-key-substitution" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#protocol-key-substitution">Key substitution</a></h3><p>Key authentication; public key substitution</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Kegagalan mengautentikasi identitas pemilik public key.</dd></div><div><dt>Dampak</dt><dd>Enkripsi atau verifikasi yang benar secara matematis belum menjamin identitas pihak lawan.</dd></div><div><dt>Mitigasi</dt><dd>Validasi sertifikat, identitas dan rantai kepercayaan dengan benar.</dd></div></dl>
+</article>
+</div></section>
+<section id="signature" class="catalog-section" data-search-section>
+<div class="section-heading"><div><p class="eyebrow">RSA · 5 istilah</p><h2>Tanda tangan &amp; verifikasi</h2><p>Risiko khusus desain skema tanda tangan RSA dan implementasi verifier.</p></div><a class="quiet-link" href="#analysis">Ke indeks ↑</a></div>
+<div class="catalog">
+<article class="entry" id="signature-raw-rsa-signature" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#signature-raw-rsa-signature">Raw RSA signature</a></h3><p>Textbook signature; multiplicative signature</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Operasi privat mentah bukan skema tanda tangan digital lengkap.</dd></div><div><dt>Dampak</dt><dd>Autentisitas dan ketahanan terhadap pemalsuan tidak terjamin.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan RSASSA-PSS atau skema yang disyaratkan oleh standar interoperabilitas.</dd></div></dl>
+</article>
+<article class="entry" id="signature-lax-pkcs-1-v1-5-verification" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#signature-lax-pkcs-1-v1-5-verification">Lax PKCS#1 v1.5 verification</a></h3><p>Signature padding; lax verifier</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Kegagalan verifier memeriksa representasi tanda tangan secara utuh sesuai skema.</dd></div><div><dt>Dampak</dt><dd>Tanda tangan yang seharusnya ditolak dapat diterima.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan library tervalidasi dan ikuti pemeriksaan format secara ketat.</dd></div></dl>
+</article>
+<article class="entry" id="signature-hash-collision" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#signature-hash-collision">Hash collision</a></h3><p>Collision resistance; hash downgrade</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Ancaman terhadap ketahanan fungsi hash yang digunakan dalam skema tanda tangan.</dd></div><div><dt>Dampak</dt><dd>Jaminan pengikatan tanda tangan kepada pesan dapat melemah bila hash tidak layak.</dd></div><div><dt>Mitigasi</dt><dd>Pilih hash kriptografis yang disetujui, hindari MD5 dan SHA-1 untuk tanda tangan baru.</dd></div></dl>
+</article>
+<article class="entry" id="signature-parameter-mismatch" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#signature-parameter-mismatch">Parameter mismatch</a></h3><p>PSS salt; MGF; verification parameters</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Signer dan verifier harus menggunakan parameter skema yang sesuai.</dd></div><div><dt>Dampak</dt><dd>Konfigurasi keliru dapat menghasilkan kegagalan atau kebijakan yang tidak konsisten.</dd></div><div><dt>Mitigasi</dt><dd>Validasi algoritme, parameter dan format sesuai profil protokol.</dd></div></dl>
+</article>
+<article class="entry" id="signature-signature-replay" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#signature-signature-replay">Signature replay</a></h3><p>Replay; context binding</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Tanda tangan yang valid tidak dengan sendirinya membuktikan pesan baru atau konteks penggunaan yang tepat.</dd></div><div><dt>Dampak</dt><dd>Pesan sah dapat digunakan ulang dalam konteks yang salah jika protokol tidak mengikat konteks.</dd></div><div><dt>Mitigasi</dt><dd>Ikat tanda tangan pada konteks dan data kesegaran sesuai desain protokol.</dd></div></dl>
+</article>
+</div></section>
+<section id="implementation" class="catalog-section" data-search-section>
+<div class="section-heading"><div><p class="eyebrow">RSA · 7 istilah</p><h2>Side-channel &amp; fault</h2><p>Keluarga ancaman terhadap implementasi fisik dan perangkat lunak, bukan RSA sebagai identitas matematika.</p></div><a class="quiet-link" href="#analysis">Ke indeks ↑</a></div>
+<div class="catalog">
+<article class="entry" id="implementation-timing-attacks" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#implementation-timing-attacks">Timing attacks</a></h3><p>Kocher; timing side channel</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Durasi komputasi dapat berkorelasi dengan informasi internal.</dd></div><div><dt>Dampak</dt><dd>Material rahasia dapat terekspos melalui perilaku waktu.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan implementasi constant-time dan blinding yang teruji.</dd></div></dl>
+</article>
+<article class="entry" id="implementation-cache-microarchitectural-leakage" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#implementation-cache-microarchitectural-leakage">Cache / microarchitectural leakage</a></h3><p>Cache timing; microarchitecture</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Perilaku mikroarsitektur dapat membawa informasi tentang komputasi.</dd></div><div><dt>Dampak</dt><dd>Isolasi proses biasa tidak selalu cukup melindungi kunci privat.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan implementasi yang ditinjau untuk side-channel dan isolasi sesuai model ancaman.</dd></div></dl>
+</article>
+<article class="entry" id="implementation-power-analysis" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#implementation-power-analysis">Power analysis</a></h3><p>SPA; DPA; power side-channel</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Konsumsi daya dapat berkorelasi dengan operasi rahasia perangkat.</dd></div><div><dt>Dampak</dt><dd>Implementasi perangkat dapat membocorkan kunci meskipun algoritmenya benar.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan countermeasure perangkat keras dan evaluasi side-channel.</dd></div></dl>
+</article>
+<article class="entry" id="implementation-electromagnetic-leakage" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#implementation-electromagnetic-leakage">Electromagnetic leakage</a></h3><p>EM; EMA; SEMA; DEMA</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Emisi elektromagnetik dapat membawa informasi mengenai komputasi perangkat.</dd></div><div><dt>Dampak</dt><dd>Material privat dapat terekspos lewat kanal fisik.</dd></div><div><dt>Mitigasi</dt><dd>Lakukan mitigasi emisi dan evaluasi keamanan perangkat.</dd></div></dl>
+</article>
+<article class="entry" id="implementation-crt-fault-bellcore" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#implementation-crt-fault-bellcore">CRT fault / Bellcore</a></h3><p>Bellcore; Lenstra fault; CRT fault</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Keluarga penelitian atas kegagalan komputasi privat berbasis CRT.</dd></div><div><dt>Dampak</dt><dd>Kegagalan yang tidak terdeteksi dapat merusak jaminan kerahasiaan kunci.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan pemeriksaan konsistensi hasil dan countermeasure fault yang teruji.</dd></div></dl>
+</article>
+<article class="entry" id="implementation-fault-injection" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#implementation-fault-injection">Fault injection</a></h3><p>Bit fault; voltage glitch; clock glitch</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Gangguan komputasi menyebabkan hasil internal menyimpang dari operasi yang semestinya.</dd></div><div><dt>Dampak</dt><dd>Validasi yang tidak memadai dapat mengekspos informasi atau menerima keluaran salah.</dd></div><div><dt>Mitigasi</dt><dd>Gunakan hardware yang sesuai ancaman, fault detection, dan fail-closed.</dd></div></dl>
+</article>
+<article class="entry" id="implementation-memory-disclosure" data-searchable data-entry>
+<div class="entry-title"><h3><a href="#implementation-memory-disclosure">Memory disclosure</a></h3><p>Memory leak; core dump; swap; logs</p></div>
+<dl class="entry-detail"><div><dt>Konsep</dt><dd>Material kunci privat dapat tersalin ke lokasi yang tidak aman.</dd></div><div><dt>Dampak</dt><dd>Jaminan kriptografi gagal jika material privat bocor di luar operasi RSA.</dd></div><div><dt>Mitigasi</dt><dd>Kurangi akses kunci, cegah logging rahasia dan gunakan penyimpanan aman.</dd></div></dl>
+</article>
+</div></section>
+    <section id="crypto" data-search-section><div class="section-heading"><div><p class="eyebrow">Referensi umum</p><h2>Skema & kriptografi lain</h2></div></div><div class="formula-grid"><article class="formula-card" data-searchable><h3>RSAES-OAEP</h3><code>Enkripsi RSA</code><p>Skema encoding probabilistik untuk enkripsi RSA; tidak sama dengan operasi raw RSA.</p></article><article class="formula-card" data-searchable><h3>RSASSA-PSS</h3><code>Tanda tangan RSA</code><p>Skema tanda tangan RSA dengan encoding PSS.</p></article><article class="formula-card" data-searchable><h3>PKCS #1 v1.5</h3><code>Skema lama</code><p>Terdapat skema enkripsi dan tanda tangan yang berbeda. Jangan menyamakan keduanya.</p></article><article class="formula-card" data-searchable><h3>AES</h3><code>Block cipher</code><p>Block 128 bit; panjang kunci 128, 192, atau 256 bit.</p></article><article class="formula-card" data-searchable><h3>DES / 3DES</h3><code>Block cipher lama</code><p>DES memiliki block 64 bit dan kunci efektif 56 bit. Keduanya tidak layak untuk rancangan baru.</p></article><article class="formula-card" data-searchable><h3>ECB / CBC / CTR / GCM</h3><code>Mode operasi</code><p>ECB tidak menyembunyikan pola. CBC dan CTR tidak menyediakan autentikasi dengan sendirinya. GCM adalah mode AEAD.</p></article><article class="formula-card" data-searchable><h3>XOR</h3><code>Operasi bit</code><p>A ⊕ B: 1 saat bit berbeda, 0 saat sama. Bukan jaminan keamanan enkripsi.</p></article><article class="formula-card" data-searchable><h3>Hash / MAC</h3><code>Integritas</code><p>Hash tanpa kunci tidak mengautentikasi pengirim. HMAC menggunakan kunci rahasia.</p></article><article class="formula-card" data-searchable><h3>Hex / Base64 / UTF-8</h3><code>Representasi data</code><p>Hex mewakili byte dengan dua digit, Base64 menghasilkan representasi tekstual, UTF-8 mengodekan karakter.</p></article><article class="formula-card" data-searchable><h3>CSPRNG</h3><code>Randomness</code><p>Generator angka acak yang dirancang untuk keperluan kriptografi, bukan RNG umum.</p></article></div></section>
+    <section id="standards" class="no-search"><div class="section-heading"><div><h2>Standar & bacaan</h2><p>Rujukan resmi untuk desain dan validasi implementasi.</p></div></div><ul class="sources"><li><a href="https://www.rfc-editor.org/rfc/rfc8017">RFC 8017 · PKCS #1 v2.2</a><span>Skema RSA, representasi kunci, enkripsi, tanda tangan.</span></li><li><a href="https://csrc.nist.gov/pubs/sp/800/56/b/r2/final">NIST SP 800-56B Rev. 2</a><span>Pembentukan kunci pasangan berbasis RSA.</span></li><li><a href="https://csrc.nist.gov/pubs/fips/186-5/final">FIPS 186-5</a><span>Standar tanda tangan digital dan persyaratan RSA.</span></li></ul></section>
+    <p id="no-results" class="empty" hidden>Tidak ada istilah yang cocok. Coba kata yang lebih pendek.</p>
+    <footer>Referensi pembelajaran · bukan daftar lengkap semua riset atau panduan pengujian sistem pihak lain.</footer>
+  </main>
 </div>
-<div id="toast" role="status"></div>
-</body></html>
+</body>
+</html>

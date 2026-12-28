@@ -1,108 +1,87 @@
 "use strict";
-const $=s=>document.querySelector(s);
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const groupMap=Object.fromEntries(groups.map(g=>[g.id,g]));
-const lessonMap=Object.fromEntries(lessons.map(t=>[t.id,t]));
-const saved=(key,defaultVal)=>{try{return JSON.parse(localStorage.getItem(key))??defaultVal}catch{return defaultVal}};
-let done=new Set(saved("ara8-done",[])), bookmarks=new Set(saved("ara8-bookmarks",[])), quizAns={};
-let toastTimer, previousHash="#home";
-function persist(){try{localStorage.setItem("ara8-done",JSON.stringify([...done]));localStorage.setItem("ara8-bookmarks",JSON.stringify([...bookmarks]))}catch{}}
-function toast(msg){clearTimeout(toastTimer);$("#toast").textContent=msg;$("#toast").classList.add("visible");toastTimer=setTimeout(()=>$("#toast").classList.remove("visible"),1800)}
-function progress(){const count=lessons.filter(t=>done.has(t.id)).length;const pct=Math.round(count/lessons.length*100);$("#progressLabel").textContent=pct+"%";$("#progressFill").style.width=pct+"%";$("#progressCount").textContent=count+" dari "+lessons.length+" topik selesai"}
-function nav(route){const active=(x)=>route===x?" active":"";const selectedLesson=lessonMap[route];$("#nav").innerHTML=
-  '<div class="nav-heading">Mulai belajar</div>'+[['home','Overview',null],['tools','Converter & kalkulator',null],['codes','Bank source code',lessons.reduce((n,t)=>n+t.codes.length,0)],['map','Peta konsep & identifikasi',null],['quiz','Kuis cepat',quiz.length],['bookmarks','Bookmark',bookmarks.size]].map(([id,t,n])=>'<a class="nav-link'+active(id)+'" href="#'+id+'"><span>'+t+'</span>'+(n!==null?'<span class="count">'+n+'</span>':'')+'</a>').join('')+
-  '<a class="nav-link" href="./hands-on/"><span>Hands-on Cryptography</span><span class="count">50</span></a>'+
-  '<div class="nav-heading">Knowledge base</div>'+groups.map(g=>'<a href="#'+g.id+'" class="nav-link'+(route===g.id||selectedLesson?.group===g.id?' active':'')+'"><span>'+esc(g.title)+'</span><span class="count">'+lessons.filter(t=>t.group===g.id).length+'</span></a>').join('')}
-const link=(route,label,cls="")=>'<a class="'+cls+'" href="#'+route+'">'+esc(label)+'</a>';
-const button=(act,label,cls="",id="")=>'<button class="'+cls+'" data-action="'+act+'"'+(id?' data-id="'+esc(id)+'"':'')+'>'+esc(label)+'</button>';
-const desc=(title,summary,eyebrow="")=>'<div class="doc-head">'+(eyebrow?'<div class="eyebrow">'+esc(eyebrow)+'</div>':'')+'<h1>'+esc(title)+'</h1><p>'+esc(summary)+'</p></div>';
-function topicCard(t){return '<a class="topic-card" href="#'+t.id+'"><div><div class="kicker"><span>'+esc(groupMap[t.group].title)+'</span><span class="'+(done.has(t.id)?'check':'')+'">'+(done.has(t.id)?'✓ Selesai':esc(t.level))+'</span></div><h3>'+esc(t.title)+'</h3><p>'+esc(t.summary)+'</p></div><span class="tag">'+(t.codes.length?t.codes.length+' snippet':'Teori & latihan')+'</span></a>'}
-function cards(ts,list=false){return '<div class="'+(list?'listcards':'card-grid')+'">'+(ts.length?ts.map(topicCard).join(''):'<div class="empty">Belum ada materi.</div>')+'</div>'}
-function codebox(c,id,i){return '<div class="codebox"><div class="code-head"><span>'+esc(c.name)+'</span><div class="actions">'+button("download","Unduh","small ghost",id+":"+i)+button("copy-code","Salin","small",id+":"+i)+'</div></div><pre><code>'+esc(c.body)+'</code></pre></div>'}
-function home(){const total=lessons.reduce((n,t)=>n+t.codes.length,0);return '<div class="hero"><div><div class="eyebrow">ARA 8.0 • Final preparation</div><h1>Cryptography<br>Study Vault.</h1><p>Pelajari konsepnya, baca source code, dan uji pemahamanmu. Referensi praktis berbahasa Indonesia dengan contoh lokal yang sengaja berukuran kecil serta konverter langsung di browser.</p><div class="actions"><a href="#rsa-overview"><button class="primary">Mulai RSA</button></a><a href="#tools"><button> Buka converter</button></a><a href="#codes"><button class="ghost">Bank kode</button></a><a href="./hands-on/"><button class="primary">50 Soal Hands-on</button></a></div></div><div class="formula"><div class="eyebrow">RSA · Quick reference</div><div class="formula-line">n = p × q</div><div class="formula-line">φ = (p − 1)(q − 1)</div><div class="formula-line">d = pow(e, -1, φ)</div><div class="formula-line">c = pow(m, e, n)</div><div class="formula-line">m = pow(c, d, n)</div></div></div>'+
-  '<div class="stats"><div class="stat"><strong>'+lessons.length+'</strong><small>Topik pembelajaran</small></div><div class="stat"><strong>'+total+'</strong><small>Contoh script</small></div><div class="stat"><strong>'+groups.length+'</strong><small>Modul utama</small></div><div class="stat"><strong>'+quiz.length+'</strong><small>Soal kuis</small></div></div>'+
-  '<div class="section-head"><h2>Modul belajar</h2></div><div class="card-grid">'+groups.map(g=>'<a class="topic-card" href="#'+g.id+'"><div class="kicker"><span>'+esc(g.icon)+'</span><span>'+lessons.filter(t=>t.group===g.id).length+' topik</span></div><h3>'+esc(g.title)+'</h3><p>'+esc(g.desc)+'</p></a>').join('')+'</div>'+
-  '<div class="section-head"><h2>Prioritas belajar malam ini</h2>'+link('map','Lihat peta konsep')+'</div>'+cards(['modulo','inverse','rsa-d','rsa-workshop','modes','lab-rsa'].map(id=>lessonMap[id]))+
-  '<div class="notice"><strong>Catatan sumber:</strong> dasar RSA dan cuplikan kode dp/p2q berasal dari pembahasan sebelumnya; materi lainnya adalah tambahan latihan umum, bukan bocoran atau prediksi resmi final ARA. Isi rekaman workshop 10,6 GB belum berhasil ditonton. Contoh kriptografi dibuat untuk data sendiri, lokal, atau angka toy.</div>'}
-function category(g){let ts=lessons.filter(t=>t.group===g.id);return desc(g.title,g.desc,"Knowledge base")+'<div class="notice">Selesaikan setiap topik secara berurutan. Kode dapat disalin atau diunduh bila tersedia.</div>'+cards(ts,true)}
-function doc(t){let prev=lessons[lessons.indexOf(t)-1],next=lessons[lessons.indexOf(t)+1];return '<article class="doc"><div class="breadcrumb">'+link(t.group,groupMap[t.group].title)+' / '+esc(t.title)+'</div>'+desc(t.title,t.summary,t.level)+'<div class="actions">'+button("bookmark",bookmarks.has(t.id)?"★ Tersimpan":"☆ Bookmark","ghost",t.id)+button("done",done.has(t.id)?"✓ Sudah dipelajari":"Tandai selesai",done.has(t.id)?"ghost":"primary",t.id)+'</div><section><h2>Konsep</h2><p>'+esc(t.concept)+'</p></section>'+
- (t.formulas.length?'<section><h2>Rumus & notasi</h2>'+t.formulas.map(f=>'<div class="formula-line">'+esc(f)+'</div>').join('')+'</section>':'')+
- (t.tips.length?'<section><h2>Hal penting</h2><ul>'+t.tips.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></section>':'')+
- (t.codes.length?'<section><h2>Contoh kode & praktik</h2><p class="muted">Contoh lokal untuk mempelajari konsep dengan input latihan yang diketahui. Jalankan menggunakan Python 3.8+ (beberapa contoh memerlukan Python 3.9+ atau PyCryptodome).</p>'+t.codes.map((c,i)=>codebox(c,t.id,i)).join('')+'</section>':'')+
- (t.exercise?'<section><h2>Coba sendiri</h2><div class="panel"><p>'+esc(t.exercise)+'</p><details><summary>Lihat pembahasan</summary><p>'+esc(t.answer)+'</p></details></div></section>':'')+
- '<div class="doc-footer">'+(prev?link(prev.id,'Sebelumnya: '+prev.title):'<span></span>')+(next?link(next.id,'Berikutnya: '+next.title):link('home','Kembali ke overview'))+'</div></article>'}
-function codesPage(){return desc("Bank source code","Snippet pembelajaran yang bisa disalin atau diunduh untuk Python lokal. Contoh memakai data buatan atau kunci yang sudah diketahui, bukan target eksternal.","Code reference")+'<div class="notice"><strong>Setup:</strong> Python 3.9+ untuk seluruh contoh. Untuk AES, RSA-OAEP dan PKCS#7, install PyCryptodome: <code class="inline">python -m pip install pycryptodome</code>. Tidak ada paket yang diperlukan untuk matematika dan konversi dasar.</div>'+groups.map(g=>{let ts=lessons.filter(t=>t.group===g.id&&t.codes.length);return ts.length?'<div class="section-head"><h2>'+esc(g.title)+'</h2></div>'+ts.map(t=>'<details><summary>'+esc(t.title)+' · '+t.codes.length+' snippet</summary><p>'+esc(t.summary)+' '+link(t.id,'Baca penjelasan')+'</p>'+t.codes.map((c,i)=>codebox(c,t.id,i)).join('')+'</details>').join(''):''}).join('')}
-function mapPage(){return desc("Peta konsep & identifikasi","Bedakan format data, algoritma enkripsi, hash dan relasi RSA. Gunakan untuk membaca source code serta mengarahkan belajar.","Quick reference")+
- '<div class="panel"><h2>Alur dasar RSA</h2><div class="field-grid"><div><label>Parameter pembuatan kunci</label><div class="formula-line">p, q → n dan φ</div><div class="formula-line">e, φ → d (inverse)</div></div><div><label>Operasi pesan</label><div class="formula-line">m, e, n → c</div><div class="formula-line">c, d, n → m</div></div></div><p class="muted">n dan e publik. p, q, φ dan d rahasia. Tidak semua kelemahan RSA terkait langsung dengan private exponent.</p></div><div class="section-head"><h2>Pola yang perlu dikenali</h2></div><div class="tablewrap"><table><thead><tr><th>Indikasi pada source</th><th>Konsep</th><th>Interpretasi</th></tr></thead><tbody>'+quickTable.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+
- '<div class="section-head"><h2>Checklist saat membaca soal</h2></div><div class="panel"><ol><li>Identifikasi format input/output: text, bytes, base64, hex atau integer.</li><li>Catat algoritma, mode, ukuran block, key, exponent, modulus, nonce dan tag.</li><li>Bedakan informasi publik biasa dari parameter rahasia.</li><li>Nyatakan hubungan matematika dan prasyarat dalam catatan.</li><li>Gunakan angka kecil untuk mengecek pemahaman dan verifikasi round-trip lokal.</li><li>Jika ada istilah belum paham, cari pada knowledge base.</li></ol></div>'}
-const formats=[["text","Teks UTF-8"],["hex","Hex bytes"],["base64","Base64"],["base64url","Base64url"],["base32","Base32"],["binary","Binary (8-bit bytes)"],["octal","Octal (byte)"],["decimal","Decimal per byte"],["integer","Big integer (big-endian)"],["url","URL encoding"]];
-const formatOptions=(def)=>formats.map(([v,n])=>'<option value="'+v+'"'+(v===def?' selected':'')+'>'+n+'</option>').join('');
-function toolsPage(){return desc("Converter & kalkulator","Konversi representasi dan hitung matematika kriptografi secara lokal di perangkatmu.","Browser tools")+
- '<div class="tool-grid"><section class="panel full stack"><div><h2>Konversi data</h2><p class="muted">Ubah tipe input ke tipe output. Konversi integer menggunakan big-endian; leading zero dapat hilang.</p></div><div class="field-grid"><div><label for="from">Dari</label><select id="from">'+formatOptions("text")+'</select></div><div><label for="to">Ke</label><select id="to">'+formatOptions("hex")+'</select></div></div><div><label for="conv-in">Input</label><textarea id="conv-in" spellcheck="false">ARA</textarea></div><div class="actions"><button class="primary" data-action="convert">Konversi</button><button data-action="swap">Tukar arah</button><button data-action="clear-convert">Bersihkan</button></div><div><div class="progressline"><label>Output</label><button class="small" data-action="copy-output" data-id="conv-out">Salin</button></div><output id="conv-out" class="output" aria-live="polite">415241</output></div><small id="conv-size">3 byte</small></section>'+
- '<section class="panel stack"><div><h2>Modular arithmetic</h2><p class="muted">Hitung pangkat, sisa bagi, FPB, dan inverse untuk angka latihan.</p></div><div><label for="math-op">Operasi</label><select id="math-op"><option value="modpow">pow(a,b,n)</option><option value="mod">a mod n</option><option value="gcd">gcd(a,b)</option><option value="inverse">inverse(a,n)</option><option value="lcm">lcm(a,b)</option></select></div><div class="field-grid"><div><label for="math-a">a</label><input id="math-a" value="3" inputmode="numeric"/></div><div id="math-b-field"><label for="math-b">b</label><input id="math-b" value="3" inputmode="numeric"/></div></div><div id="math-n-field"><label for="math-n">n (modulus)</label><input id="math-n" value="7" inputmode="numeric"/></div><button class="primary" data-action="math">Hitung</button><output id="math-out" class="output" aria-live="polite">6</output><button class="small" data-action="copy-output" data-id="math-out">Salin hasil</button></section>'+
- '<section class="panel stack"><div><h2>PKCS#7 padding</h2><p class="muted">Hitung panjang padding dan total byte untuk block cipher.</p></div><div class="field-grid"><div><label for="pad-len">Panjang plaintext (byte)</label><input id="pad-len" type="number" min="0" value="29"/></div><div><label for="pad-block">Ukuran blok (byte)</label><input id="pad-block" type="number" min="1" max="255" value="16"/></div></div><button class="primary" data-action="padding">Hitung padding</button><output id="pad-out" class="output" aria-live="polite">Padding: 3 byte\nNilai setiap byte: 0x03\nPanjang total: 32 byte</output></section>'+
- '<section class="panel stack"><div><h2>RSA toy lab</h2><p class="muted">Simulasikan key generation dan round-trip dengan pilihan prima kecil. Bukan untuk kunci nyata.</p></div><div class="field-grid"><div><label for="rsa-p">p</label><select id="rsa-p">'+[3,5,7,11,13,17,19,23].map(x=>'<option'+(x===7?' selected':'')+'>'+x+'</option>').join('')+'</select></div><div><label for="rsa-q">q</label><select id="rsa-q">'+[3,5,7,11,13,17,19,23].map(x=>'<option'+(x===11?' selected':'')+'>'+x+'</option>').join('')+'</select></div><div><label for="rsa-e">e</label><select id="rsa-e">'+[3,5,7,11,17,65537].map(x=>'<option'+(x===7?' selected':'')+'>'+x+'</option>').join('')+'</select></div><div><label for="rsa-m">m (plaintext angka)</label><input id="rsa-m" type="number" min="0" max="528" value="2"/></div></div><button class="primary" data-action="rsa-toy">Simulasikan</button><output id="rsa-out" class="output" aria-live="polite">n = 77\nφ = 60\nd = 43\nc = 51\nDekripsi = 2</output></section>'+
- '<section class="panel stack"><div><h2>Hash digest</h2><p class="muted">Buat hash dari teks sendiri dengan Web Crypto.</p></div><div><label for="hash-alg">Algoritma</label><select id="hash-alg"><option>SHA-256</option><option>SHA-512</option><option>SHA-384</option><option>SHA-1</option></select></div><div><label for="hash-in">Teks input</label><textarea id="hash-in">ARA</textarea></div><button class="primary" data-action="hash">Hitung hash</button><output id="hash-out" class="output" aria-live="polite">Klik hitung hash</output><button class="small" data-action="copy-output" data-id="hash-out">Salin hash</button></section></div>'}
-function quizPage(){return desc("Kuis cepat","Pilih jawaban, lalu periksa pembahasannya. Soal ini dibuat untuk latihan, bukan soal final resmi.","Active recall")+'<div class="panel"><strong id="quiz-status">0 / '+quiz.length+' dijawab</strong><p class="muted">Kamu boleh mengubah jawaban sebelum memeriksa skor.</p></div>'+quiz.map((q,i)=>'<div class="panel quiz-q"><p><strong>'+(i+1)+'. '+esc(q[0])+'</strong></p><div class="pill-select">'+q[1].map((a,j)=>'<button data-action="choose" data-id="'+i+':'+j+'" class="'+(quizAns[i]===j?'active':'')+'">'+esc(a)+'</button>').join('')+'</div><div id="feedback-'+i+'" class="quiz-feedback"></div></div>').join('')+'<div class="actions"><button class="primary" data-action="grade">Periksa jawaban</button><button data-action="reset-quiz">Ulangi</button></div><div id="quiz-result" class="notice" style="display:none"></div>'}
-function bookmarkPage(){return desc("Bookmark","Materi tersimpan di browser perangkat ini.","Personal vault")+cards(lessons.filter(t=>bookmarks.has(t.id)),true)}
-function render(scroll=true){let route=location.hash.slice(1)||"home";if(route==="search")return;let html=route==="home"?home():route==="tools"?toolsPage():route==="codes"?codesPage():route==="map"?mapPage():route==="quiz"?quizPage():route==="bookmarks"?bookmarkPage():groupMap[route]?category(groupMap[route]):lessonMap[route]?doc(lessonMap[route]):home();$("#main").innerHTML=html;$("#crumb").textContent="Workspace / "+(lessonMap[route]?.title||groupMap[route]?.title||({home:"Overview",tools:"Converter & kalkulator",codes:"Bank source code",map:"Peta konsep",quiz:"Kuis",bookmarks:"Bookmark"}[route]??"Overview"));nav(route);progress();document.body.classList.remove("nav-open");if(scroll)window.scrollTo(0,0);if(route==="quiz")updateQuiz()}
-function search(){let q=$("#search").value.trim();if(!q){render(false);return}let words=q.toLowerCase().split(/\s+/);let results=lessons.filter(t=>words.every(w=>[t.title,t.summary,t.concept,t.group,...t.formulas,...t.tips,...t.codes.map(c=>c.name+" "+c.body)].join(" ").toLowerCase().includes(w)));$("#main").innerHTML=desc("Hasil pencarian",results.length+' topik cocok dengan “'+q+'”')+cards(results,true);$("#crumb").textContent="Workspace / Search";}
-function output(id,text,isError=false){let el=document.getElementById(id);el.textContent=text;el.classList.toggle("error",isError)}
-function attempt(id,fn){try{output(id,fn())}catch(e){output(id,e.message||"Input tidak valid.",true)}}
-const encoder=new TextEncoder(), decoder=new TextDecoder("utf-8",{fatal:true});
-const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
-const b64enc=bytes=>btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(""));
-function b64dec(s,isUrl){let raw=s.replace(/\s/g,"");if(isUrl)raw=raw.replace(/-/g,"+").replace(/_/g,"/");if(!/^[A-Za-z0-9+/]*={0,2}$/.test(raw)||raw.replace(/=+$/,"").length%4===1)throw Error("Base64 tidak valid.");const clean=raw.replace(/=+$/,"");if(raw.includes("=")&&raw.length%4!==0)throw Error("Padding Base64 tidak valid.");const normalized=clean+"=".repeat((4-clean.length%4)%4);return Uint8Array.from(atob(normalized),c=>c.charCodeAt(0))}
-const BASE32="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-function base32enc(bytes){let buf=0,bits=0,s="";for(const b of bytes){buf=(buf<<8)|b;bits+=8;while(bits>=5){bits-=5;s+=BASE32[(buf>>bits)&31]}}if(bits)s+=BASE32[(buf<<(5-bits))&31];return s+"=".repeat((8-s.length%8)%8)}
-function base32dec(text){const s=text.toUpperCase().replace(/\s/g,"");if(!/^[A-Z2-7]*={0,6}$/.test(s))throw Error("Base32 tidak valid.");const bare=s.replace(/=+$/,"");if([1,3,6].includes(bare.length%8)||(s.includes("=")&&s.length%8!==0))throw Error("Panjang/padding Base32 tidak valid.");let buf=0,bits=0,bytes=[];for(const c of bare){buf=(buf<<5)|BASE32.indexOf(c);bits+=5;if(bits>=8){bits-=8;bytes.push((buf>>bits)&255)}}if(bits&&(buf&((1<<bits)-1))!==0)throw Error("Bit padding Base32 tidak valid.");return Uint8Array.from(bytes)}
-function fromFormat(s,f){if(s.length>200000)throw Error("Input maksimal 200.000 karakter.");switch(f){
-case "text":return encoder.encode(s);
-case "hex":{let str=s.trim().replace(/^0x/i,"").replace(/[\s,:\-]/g,"");if(!/^[0-9a-f]*$/i.test(str)||str.length%2)throw Error("Hex harus terdiri dari pasangan digit 0–9/a–f.");return Uint8Array.from(str.match(/../g)||[],x=>parseInt(x,16))}
-case "base64":return b64dec(s,false);
-case "base64url":return b64dec(s,true);
-case "base32":return base32dec(s);
-case "url":return encoder.encode(decodeURIComponent(s));
-case "binary":{let str=s.replace(/\s/g,"");if(!/^[01]*$/.test(str)||str.length%8)throw Error("Binary harus kelipatan 8 bit.");return Uint8Array.from(str.match(/.{8}/g)||[],x=>parseInt(x,2))}
-case "decimal":case "octal":{let ar=s.trim()?s.trim().split(/[\s,]+/):[];return Uint8Array.from(ar,x=>{let rx=f==="decimal"?/^\d+$/:/^[0-7]+$/;let n=parseInt(x,f==="decimal"?10:8);if(!rx.test(x)||n>255)throw Error("Setiap byte harus bernilai 0–255.");return n})}
-case "integer":{if(!/^\d+$/.test(s.trim())||s.trim().length>5000)throw Error("Gunakan integer nonnegatif hingga 5000 digit.");let h=BigInt(s.trim()).toString(16);h=h.padStart(h.length+(h.length%2),"0");return fromFormat(h,"hex")}
-default:throw Error("Format tidak diketahui.")}}
-function toFormat(b,f){switch(f){case "text":return decoder.decode(b);case "hex":return hex(b);case "base64":return b64enc(b);case "base64url":return b64enc(b).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");case "base32":return base32enc(b);case "url":return encodeURIComponent(decoder.decode(b));case "binary":return Array.from(b,x=>x.toString(2).padStart(8,"0")).join(" ");case "decimal":return Array.from(b).join(" ");case "octal":return Array.from(b,x=>x.toString(8).padStart(3,"0")).join(" ");case "integer":if(b.length>3000)throw Error("Output integer dibatasi 3000 byte.");return b.length?BigInt("0x"+hex(b)).toString():"0";default:throw Error("Format tidak diketahui.")}}
-const mod=(a,n)=>((a%n)+n)%n;
-function gcd(a,b){a=a<0n?-a:a;b=b<0n?-b:b;while(b)[a,b]=[b,a%b];return a}
-function inverse(a,n){if(n<2n)throw Error("Modulus inverse minimal 2.");let [r,rr]=[n,mod(a,n)],[t,tt]=[0n,1n];while(rr){let q=r/rr;[r,rr]=[rr,r-q*rr];[t,tt]=[tt,t-q*tt]}if(r!==1n)throw Error("Inverse tidak ada: gcd(a,n) bukan 1.");return mod(t,n)}
-function mpow(a,b,n){if(n<=0n||b<0n)throw Error("Modulus harus positif, exponent harus nonnegatif.");let x=mod(a,n),y=1n%n;while(b){if(b&1n)y=y*x%n;x=x*x%n;b>>=1n}return y}
-function integer(id){let s=$("#"+id).value.trim();if(!/^-?\d{1,512}$/.test(s))throw Error("Masukkan integer desimal (maks. 512 digit).");return BigInt(s)}
-function convert(){attempt("conv-out",()=>{let bytes=fromFormat($("#conv-in").value,$("#from").value),result=toFormat(bytes,$("#to").value);$("#conv-size").textContent=bytes.length+" byte";return result});if($("#conv-out").classList.contains("error"))$("#conv-size").textContent="Input perlu diperbaiki."}
-function math(){attempt("math-out",()=>{let a=integer("math-a"),op=$("#math-op").value;if(op==="gcd")return gcd(a,integer("math-b")).toString();if(op==="lcm"){let b=integer("math-b");let v=a===0n||b===0n?0n:a/gcd(a,b)*b;return (v<0n?-v:v).toString()}let n=integer("math-n");if(n<=0n)throw Error("Modulus harus positif.");if(op==="mod")return mod(a,n).toString();if(op==="inverse")return inverse(a,n).toString();return mpow(a,integer("math-b"),n).toString()})}
-function updateMathFields(){let op=$("#math-op").value;$("#math-b-field").style.display=["mod","inverse"].includes(op)?"none":"";$("#math-n-field").style.display=["gcd","lcm"].includes(op)?"none":""}
-function padding(){attempt("pad-out",()=>{let l=Number($("#pad-len").value),b=Number($("#pad-block").value);if(!$("#pad-len").value||!$("#pad-block").value||!Number.isSafeInteger(l)||l<0||!Number.isInteger(b)||b<1||b>255||l>Number.MAX_SAFE_INTEGER-255)throw Error("Panjang harus integer nonnegatif; blok 1–255 byte.");let k=b-l%b;return "Padding: "+k+" byte\nNilai setiap byte: 0x"+k.toString(16).padStart(2,"0")+"\nPanjang total: "+(l+k)+" byte"})}
-function rsaToy(){attempt("rsa-out",()=>{let p=BigInt($("#rsa-p").value),q=BigInt($("#rsa-q").value),e=BigInt($("#rsa-e").value),m=integer("rsa-m");if(p===q)throw Error("Pilih dua prima yang berbeda.");let n=p*q,phi=(p-1n)*(q-1n);if(m<0n||m>=n)throw Error("m harus di antara 0 dan n−1 (n = "+n+").");let d=inverse(e,phi),c=mpow(m,e,n),plain=mpow(c,d,n);return "n = "+n+"\nφ = "+phi+"\nd = "+d+"\nc = "+c+"\nDekripsi = "+plain+"\nRound-trip "+(plain===m?"berhasil ✓":"gagal")})}
-async function hash(){try{const msg=$("#hash-in").value;if(msg.length>200000)throw Error("Input maksimal 200.000 karakter.");let algo=$("#hash-alg").value,res=await crypto.subtle.digest(algo,encoder.encode(msg));if($("#hash-out"))output("hash-out",hex(new Uint8Array(res)))}catch(e){if($("#hash-out"))output("hash-out",e.message,true)}}
-function getCode(id){let [t,i]=id.split(":");return lessonMap[t]?.codes[Number(i)]}
-function download(name,body){let url=URL.createObjectURL(new Blob([body+"\n"],{type:"text/plain;charset=utf-8"}));let a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
-async function copy(text){try{await navigator.clipboard.writeText(text);toast("Disalin")}catch{const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();try{document.execCommand("copy");toast("Disalin")}catch{toast("Gagal menyalin; pilih teks secara manual.")}ta.remove()}}
-function updateQuiz(){const status=$("#quiz-status");if(status)status.textContent=Object.keys(quizAns).length+" / "+quiz.length+" dijawab"}
-function grade(){let score=0;quiz.forEach((q,i)=>{const el=$("#feedback-"+i);const correct=quizAns[i]===q[2];if(correct)score++;el.textContent=(quizAns[i]===undefined?"Belum dijawab. ":correct?"Benar. ":"Belum tepat. ")+"Jawaban: "+q[1][q[2]]+". "+q[3];el.classList.toggle("wrong",!correct)});let r=$("#quiz-result");r.style.display="block";r.textContent="Skor "+score+"/"+quiz.length+" ("+Math.round(score/quiz.length*100)+"%). Tinjau kembali topik yang belum dikuasai.";r.scrollIntoView({block:"nearest",behavior:"smooth"})}
-document.addEventListener("click",ev=>{let b=ev.target.closest("[data-action]");if(!b)return;let a=b.dataset.action,id=b.dataset.id;switch(a){
-case "done":done.has(id)?done.delete(id):done.add(id);persist();progress();b.textContent=done.has(id)?"✓ Sudah dipelajari":"Tandai selesai";b.className=done.has(id)?"ghost":"primary";toast(done.has(id)?"Progres disimpan":"Tanda selesai dihapus");break;
-case "bookmark":bookmarks.has(id)?bookmarks.delete(id):bookmarks.add(id);persist();nav(location.hash.slice(1));b.textContent=bookmarks.has(id)?"★ Tersimpan":"☆ Bookmark";toast("Bookmark diperbarui");break;
-case "copy-code":{let c=getCode(id);if(c)copy(c.body);break}
-case "download":{let c=getCode(id);if(c)download(c.name,c.body);break}
-case "copy-output":{let el=document.getElementById(id);if(!el.classList.contains("error"))copy(el.textContent);break}
-case "convert":convert();break;
-case "swap":{if($("#conv-out").classList.contains("error"))return;let f=$("#from"),t=$("#to"),v=f.value;f.value=t.value;t.value=v;$("#conv-in").value=$("#conv-out").textContent;convert();break}
-case "clear-convert":$("#conv-in").value="";output("conv-out","");$("#conv-size").textContent="0 byte";break;
-case "math":math();break;
-case "padding":padding();break;
-case "rsa-toy":rsaToy();break;
-case "hash":hash();break;
-case "choose":{let [i,j]=id.split(":").map(Number);quizAns[i]=j;b.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));$("#feedback-"+i).textContent="";$("#quiz-result").style.display="none";updateQuiz();break}
-case "grade":grade();break;case "reset-quiz":quizAns={};render(false);break}});
-document.addEventListener("change",ev=>{if(ev.target.id==="math-op")updateMathFields();if(["from","to"].includes(ev.target.id))convert()});
-$("#search").addEventListener("input",search);$("#search").addEventListener("keydown",e=>{if(e.key==="Escape"){$("#search").value="";render(false);$("#search").blur()}});
-document.addEventListener("keydown",e=>{if(e.key==="/"&&!["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName)){e.preventDefault();document.body.classList.add("nav-open");$("#search").focus()}});
-$("#menu").addEventListener("click",()=>document.body.classList.toggle("nav-open"));$("#theme").addEventListener("click",()=>{document.body.classList.toggle("light");try{localStorage.setItem("ara8-light",JSON.stringify(document.body.classList.contains("light")))}catch{}});
-if(saved("ara8-light",false))document.body.classList.add("light");
-window.addEventListener("hashchange",()=>{$("#search").value="";render()});document.addEventListener("click",e=>{if(e.target.closest('a[href^="#"]')&&e.target.closest('a').hash===location.hash){$("#search").value="";render(false)}});
-render();
+const query = (selector) => document.querySelector(selector);
+const all = (selector) => Array.from(document.querySelectorAll(selector));
+const search = query("#search");
+const sidebar = query("#sidebar");
+const menu = query("#menu");
+const navLinks = all("#nav a[href^='#']");
+const sections = all("[data-search-section]");
+const items = all("[data-searchable]");
+const normalize = (value) => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+const itemText = new Map(items.map(item => [item, normalize(item.textContent)]));
+function setNav(open) {
+  document.body.classList.toggle("nav-open", open);
+  menu.setAttribute("aria-expanded", String(open));
+}
+function updateActive() {
+  const hash = location.hash || "#overview";
+  const target = document.getElementById(hash.slice(1));
+  const section = target?.closest("section");
+  const sectionHash = section ? "#" + section.id : hash;
+  for (const link of navLinks) {
+    const active = link.hash === sectionHash;
+    link.classList.toggle("active", active);
+    if (active) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+function filter() {
+  const tokens = normalize(search.value).split(/\s+/).filter(Boolean);
+  const active = tokens.length > 0;
+  let count = 0;
+  for (const item of items) {
+    const match = !active || tokens.every(token => itemText.get(item).includes(token));
+    item.hidden = !match;
+    if (match) count++;
+  }
+  for (const section of sections) {
+    section.hidden = active && !Array.from(section.querySelectorAll("[data-searchable]")).some(item => !item.hidden);
+  }
+  for (const item of all(".no-search")) item.hidden = active;
+  document.body.classList.toggle("searching", active);
+  query("#search-state").hidden = !active;
+  query("#no-results").hidden = !active || count !== 0;
+  query("#search-result").textContent = count + " hasil untuk “" + search.value.trim() + "”";
+}
+function top() { window.scrollTo({top:0,behavior:"auto"}); }
+function clearSearch() { search.value = ""; filter(); }
+search.addEventListener("input", () => { filter(); top(); });
+search.addEventListener("keydown", event => {
+  if (event.key === "Enter") { event.preventDefault(); setNav(false); search.blur(); top(); }
+  if (event.key === "Escape") { clearSearch(); }
+});
+query("#clear-search").addEventListener("click", () => { clearSearch(); top(); });
+menu.addEventListener("click", () => setNav(!document.body.classList.contains("nav-open")));
+query("#close-nav").addEventListener("click", () => { setNav(false); menu.focus(); });
+query("#backdrop").addEventListener("click", () => setNav(false));
+query("#show-results").addEventListener("click", () => { filter(); setNav(false); top(); });
+sidebar.addEventListener("click", event => {
+  const link = event.target.closest("a[href^='#']");
+  if (!link) return;
+  if (search.value) clearSearch();
+  setNav(false);
+  updateActive();
+});
+document.addEventListener("keydown", event => {
+  const editing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+  if ((event.key === "/" && !editing) || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k")) {
+    event.preventDefault(); if (window.matchMedia("(max-width:760px)").matches) setNav(true); search.focus();
+  }
+  if (event.key === "Escape" && document.body.classList.contains("nav-open")) { setNav(false); menu.focus(); }
+});
+window.addEventListener("hashchange", updateActive);
+const theme = query("#theme");
+function effectiveTheme() { return document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); }
+function syncTheme() { const light = effectiveTheme() === "light"; theme.setAttribute("aria-pressed", String(light)); theme.setAttribute("aria-label", light ? "Gunakan tema gelap" : "Gunakan tema terang"); }
+try { const saved = localStorage.getItem("cryptosheet-theme"); if (saved === "dark" || saved === "light") document.documentElement.dataset.theme = saved; } catch {}
+syncTheme();
+theme.addEventListener("click", () => {
+  const next = effectiveTheme() === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("cryptosheet-theme", next); } catch {}
+  syncTheme();
+});
+query("#print").addEventListener("click", () => window.print());
+if (location.hash === "#home") { history.replaceState(null,"","#overview"); }
+updateActive();
+filter();
