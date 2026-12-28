@@ -60,6 +60,24 @@ d = pow(e, -1, phi)</code></pre>
     <section id="analysis" class="no-search"><div class="section-heading"><div><p class="eyebrow">RSA cryptanalysis</p><h2>Indeks berdasarkan keluarga</h2><p>Istilah dalam satu keluarga dapat saling beririsan. Daftar ini tidak mengklaim mencakup setiap publikasi cryptanalysis.</p></div></div><div class="category-grid"><a class="category" href="#factorization"><span class="category-count">12 istilah</span><strong>Faktorisasi &amp; struktur modulus</strong><span>Metode matematika yang menjelaskan mengapa ukuran dan struktur modulus penting; bukan prosedur pemulihan kunci.</span></a><a class="category" href="#key-security"><span class="category-count">11 istilah</span><strong>Kunci &amp; parameter</strong><span>Literatur mengenai kualitas pembangkitan, eksponen, dan perlindungan komponen privat.</span></a><a class="category" href="#message-security"><span class="category-count">9 istilah</span><strong>Aljabar &amp; encoding pesan</strong><span>Keluarga kelemahan dari memperlakukan operasi matematika RSA sebagai skema enkripsi lengkap.</span></a><a class="category" href="#protocol"><span class="category-count">8 istilah</span><strong>Padding, oracle &amp; protokol</strong><span>Ancaman pada desain antarmuka dekripsi dan interoperabilitas protokol.</span></a><a class="category" href="#signature"><span class="category-count">5 istilah</span><strong>Tanda tangan &amp; verifikasi</strong><span>Risiko khusus desain skema tanda tangan RSA dan implementasi verifier.</span></a><a class="category" href="#implementation"><span class="category-count">7 istilah</span><strong>Side-channel &amp; fault</strong><span>Keluarga ancaman terhadap implementasi fisik dan perangkat lunak, bukan RSA sebagai identitas matematika.</span></a></div></section>
     <section id="factorization" class="catalog-section" data-search-section>
 <div class="section-heading"><div><p class="eyebrow">RSA · 12 istilah</p><h2>Faktorisasi &amp; struktur modulus</h2><p>Metode matematika yang menjelaskan mengapa ukuran dan struktur modulus penting; bukan prosedur pemulihan kunci.</p></div><a class="quiet-link" href="#analysis">Ke indeks ↑</a></div>
+<article class="formula-card" id="factordb-reference" data-searchable style="margin-bottom:12px">
+  <h3>FactorDB — referensi faktor yang telah dipublikasikan</h3>
+  <p>FactorDB menyimpan hasil faktorisasi bilangan yang sudah tercatat. Package Python <a href="https://pypi.org/project/factordb-pycli/">factordb-pycli</a> menyediakan modul <code style="display:inline;padding:2px 4px;margin:0">factordb.factordb</code>. Contoh di bawah menggunakan bilangan latihan publik tetap; hasil dari layanan dapat belum lengkap.</p>
+  <h3 style="margin-top:16px">Instalasi Windows (PowerShell / CMD)</h3>
+  <pre style="margin:0;white-space:pre-wrap"><code>py -m pip install factordb-pycli</code></pre>
+  <h3 style="margin-top:16px">Instalasi Linux (virtual environment)</h3>
+  <pre style="margin:0;white-space:pre-wrap"><code>python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install factordb-pycli</code></pre>
+  <h3 style="margin-top:16px">Contoh lookup faktor bilangan latihan</h3>
+  <pre style="margin:0;white-space:pre-wrap"><code>from factordb.factordb import FactorDB
+
+N = 882564595536224140639625987659416029426239230804614613279163
+f = FactorDB(N)
+f.connect()
+print(f.get_factor_list())</code></pre>
+  <p>Contoh ini menghubungi layanan eksternal untuk membaca faktor yang telah dipublikasikan, bukan menjalankan algoritme faktorisasi lokal. Jangan mengirimkan material kunci rahasia atau data sensitif ke layanan eksternal.</p>
+</article>
 <div class="catalog">
 <article class="entry" id="factorization-fermat-factorization" data-searchable data-entry>
 <div class="entry-title"><h3><a href="#factorization-fermat-factorization">Fermat factorization</a></h3><p>Fermat; difference of squares</p></div>
