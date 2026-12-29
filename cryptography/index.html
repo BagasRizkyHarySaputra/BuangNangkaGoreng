@@ -7,6 +7,23 @@
 <meta name="description" content="Cheatsheet RSA dan kriptografi berbahasa Indonesia: rumus dasar, taksonomi risiko, istilah cryptanalysis, dan mitigasi.">
 <link rel="stylesheet" href="./style.css?v=cheatsheet-1">
 <script src="./app.js?v=cheatsheet-1" defer></script>
+<style>
+#aes .aes-stack { display:grid; gap:12px; }
+#aes .aes-card h3 { margin-bottom:9px; }
+#aes .aes-card p+p { margin-top:9px; }
+#aes .aes-card ul { padding-left:19px; color:var(--muted); font-size:13px; margin:9px 0 0; }
+#aes .aes-card li+li { margin-top:4px; }
+#aes .aes-pre { margin:10px 0; max-width:100%; overflow:auto; }
+#aes .aes-pre code { display:block; margin:0; white-space:pre; overflow-wrap:normal; }
+#aes .aes-table-wrap { margin:10px 0; border:1px solid var(--line); border-radius:6px; overflow:auto; }
+#aes .aes-table { border-collapse:collapse; width:100%; text-align:left; font-size:13px; }
+#aes .aes-table th,#aes .aes-table td { padding:9px 11px; border-bottom:1px solid var(--line); vertical-align:top; overflow-wrap:anywhere; }
+#aes .aes-table thead th { background:var(--panel2); color:var(--accent); }
+#aes .aes-table tbody th { font-weight:600; }
+#aes .aes-table td { color:var(--muted); }
+#aes .aes-table tr:last-child td,#aes .aes-table tbody tr:last-child th { border-bottom:0; }
+@media print { #aes .aes-pre code { white-space:pre-wrap; overflow-wrap:anywhere; } }
+</style>
 </head>
 <body>
 <a href="#main" class="skip-link">Lewati navigasi</a>
@@ -31,6 +48,7 @@
 <a href="#implementation">Side-channel &amp; fault<span>7</span></a>
     <div class="nav-heading">Referensi</div>
     <a href="#crypto">Kriptografi umum</a>
+    <a href="#aes">AES / Decrypt</a>
     <a href="#standards">Standar & bacaan</a>
   </nav>
   <div class="sidebar-foot"><a href="../">Study Vault</a><a href="../networking/">Networking ↗</a></div>
@@ -309,6 +327,105 @@ print(f.get_factor_list())</code></pre>
 </article>
 </div></section>
     <section id="crypto" data-search-section><div class="section-heading"><div><p class="eyebrow">Referensi umum</p><h2>Skema & kriptografi lain</h2></div></div><div class="formula-grid"><article class="formula-card" data-searchable><h3>RSAES-OAEP</h3><code>Enkripsi RSA</code><p>Skema encoding probabilistik untuk enkripsi RSA; tidak sama dengan operasi raw RSA.</p></article><article class="formula-card" data-searchable><h3>RSASSA-PSS</h3><code>Tanda tangan RSA</code><p>Skema tanda tangan RSA dengan encoding PSS.</p></article><article class="formula-card" data-searchable><h3>PKCS #1 v1.5</h3><code>Skema lama</code><p>Terdapat skema enkripsi dan tanda tangan yang berbeda. Jangan menyamakan keduanya.</p></article><article class="formula-card" data-searchable><h3>AES</h3><code>Block cipher</code><p>Block 128 bit; panjang kunci 128, 192, atau 256 bit.</p></article><article class="formula-card" data-searchable><h3>DES / 3DES</h3><code>Block cipher lama</code><p>DES memiliki block 64 bit dan kunci efektif 56 bit. Keduanya tidak layak untuk rancangan baru.</p></article><article class="formula-card" data-searchable><h3>ECB / CBC / CTR / GCM</h3><code>Mode operasi</code><p>ECB tidak menyembunyikan pola. CBC dan CTR tidak menyediakan autentikasi dengan sendirinya. GCM adalah mode AEAD.</p></article><article class="formula-card" data-searchable><h3>XOR</h3><code>Operasi bit</code><p>A ⊕ B: 1 saat bit berbeda, 0 saat sama. Bukan jaminan keamanan enkripsi.</p></article><article class="formula-card" data-searchable><h3>Hash / MAC</h3><code>Integritas</code><p>Hash tanpa kunci tidak mengautentikasi pengirim. HMAC menggunakan kunci rahasia.</p></article><article class="formula-card" data-searchable><h3>Hex / Base64 / UTF-8</h3><code>Representasi data</code><p>Hex mewakili byte dengan dua digit, Base64 menghasilkan representasi tekstual, UTF-8 mengodekan karakter.</p></article><article class="formula-card" data-searchable><h3>CSPRNG</h3><code>Randomness</code><p>Generator angka acak yang dirancang untuk keperluan kriptografi, bukan RNG umum.</p></article></div></section>
+    <section id="aes" data-search-section>
+      <div class="section-heading"><div><p class="eyebrow">Symmetric cryptography</p><h2>AES — ECB, CBC &amp; GCM</h2><p>Cheatsheet mode operasi, parameter, format output, dan template dekripsi dengan key yang telah diberikan untuk data latihan lokal.</p></div></div>
+      <div class="aes-stack">
+      <article class="formula-card aes-card" data-searchable id="aes-sizes"><h3>Ukuran key, block size dan padding</h3><p>AES mengenkripsi blok 128 bit (16 byte). Panjang key tidak mengubah block size. IV CBC sama dengan block size, bukan ukuran key.</p><div class="aes-table-wrap" tabindex="0" role="region" aria-label="Tabel Varian"><table class="aes-table"><thead><tr><th scope="col">Varian</th><th scope="col">Key (bit)</th><th scope="col">Key (byte)</th><th scope="col">Block</th></tr></thead><tbody><tr><th scope="row">AES-128</th><td>128</td><td>16</td><td>16 byte</td></tr><tr><th scope="row">AES-192</th><td>192</td><td>24</td><td>16 byte</td></tr><tr><th scope="row">AES-256</th><td>256</td><td>32</td><td>16 byte</td></tr><tr><th scope="row">DES (pembanding)</th><td>56 efektif</td><td>8 (termasuk parity)</td><td>8 byte</td></tr></tbody></table></div><p>PKCS#7 menambahkan byte dengan nilai jumlah padding: plaintext 29 byte memerlukan 3 byte 0x03 sehingga total menjadi 32 byte. Jika panjang sudah kelipatan block size, PKCS#7 menambah satu blok penuh. GCM tidak membutuhkan padding plaintext.</p></article>
+      <div class="formula-grid">
+      <article class="formula-card aes-card" data-searchable><h3>ECB — Electronic Codebook</h3><p>Mengenkripsi setiap blok secara independen. Blok plaintext identik pada key yang sama menghasilkan blok ciphertext identik, sehingga pola data dapat bocor.</p><pre class="aes-pre"><code>Cᵢ = Eₖ(Pᵢ)
+Pᵢ = Dₖ(Cᵢ)</code></pre><ul><li>Tanpa IV dan nonce.</li><li>Input harus kelipatan 16 byte; gunakan padding apabila skema memerlukannya.</li><li>Enkripsi dapat paralel; tidak memiliki autentikasi.</li><li>Hindari ECB untuk enkripsi data produksi.</li></ul></article>
+      <article class="formula-card aes-card" data-searchable><h3>CBC — Cipher Block Chaining</h3><p>Blok plaintext di-XOR dengan IV (blok pertama) atau ciphertext sebelumnya, baru dienkripsi.</p><pre class="aes-pre"><code>C₁ = Eₖ(P₁ ⊕ IV)
+Cᵢ = Eₖ(Pᵢ ⊕ Cᵢ₋₁)
+P₁ = Dₖ(C₁) ⊕ IV
+Pᵢ = Dₖ(Cᵢ) ⊕ Cᵢ₋₁</code></pre><ul><li>IV tepat 16 byte dan harus tidak dapat diprediksi saat enkripsi.</li><li>Input harus kelipatan block size.</li><li>Enkripsi berantai, dekripsi blok dapat diparalelkan.</li><li>Tidak mengautentikasi data dengan sendirinya.</li></ul></article>
+      <article class="formula-card aes-card" data-searchable><h3>GCM — Galois/Counter Mode</h3><p>Menggunakan counter untuk enkripsi dan GHASH untuk autentikasi. GCM adalah AEAD (Authenticated Encryption with Associated Data).</p><ul><li>Nonce 12 byte direkomendasikan; tidak boleh diulang untuk key sama.</li><li>Ciphertext dapat berukuran sama dengan plaintext; tidak perlu padding.</li><li>Enkripsi dapat diparalelkan.</li><li>Authentication tag harus diverifikasi. AAD (jika ada) harus sama ketika dekripsi.</li></ul></article>
+      </div>
+      <article class="formula-card aes-card" data-searchable id="aes-parameters"><h3>Perbandingan mode &amp; informasi yang diperlukan untuk decrypt</h3><div class="aes-table-wrap" tabindex="0" role="region" aria-label="Tabel Parameter"><table class="aes-table"><thead><tr><th scope="col">Parameter</th><th scope="col">ECB</th><th scope="col">CBC</th><th scope="col">GCM</th></tr></thead><tbody><tr><th scope="row">Key (rahasia)</th><td>16/24/32 byte</td><td>16/24/32 byte</td><td>16/24/32 byte</td></tr><tr><th scope="row">Ciphertext</th><td>Ya</td><td>Ya</td><td>Ya</td></tr><tr><th scope="row">IV</th><td>Tidak</td><td>16 byte</td><td>Tidak (lihat nonce)</td></tr><tr><th scope="row">Nonce</th><td>Tidak</td><td>Tidak</td><td>12 byte disarankan</td></tr><tr><th scope="row">Authentication tag</th><td>Tidak</td><td>Tidak</td><td>Ya (umumnya 16 byte)</td></tr><tr><th scope="row">AAD</th><td>Tidak</td><td>Tidak</td><td>Jika digunakan</td></tr><tr><th scope="row">Padding PKCS#7</th><td>Jika digunakan</td><td>Jika digunakan</td><td>Tidak</td></tr><tr><th scope="row">Enkripsi paralel</th><td>Ya</td><td>Tidak</td><td>Ya</td></tr><tr><th scope="row">Autentikasi bawaan</th><td>Tidak</td><td>Tidak</td><td>Ya</td></tr><tr><th scope="row">Rekomendasi</th><td>Hindari</td><td>Perlu autentikasi tambahan</td><td>Direkomendasikan</td></tr></tbody></table></div><p><strong>IV, nonce, ciphertext, dan tag tidak harus dirahasiakan.</strong> Mengetahui IV atau nonce tidak menggantikan key. Jika key acak yang benar tidak tersedia, dekripsi normal tidak dapat dilakukan hanya dengan parameter publik. Jangan berasumsi bahwa semua data output memakai format yang sama.</p></article>
+      <article class="formula-card aes-card" data-searchable id="aes-install"><h3>Instalasi PyCryptodome</h3><p>Gunakan paket pycryptodome untuk modul Crypto.Cipher.AES. Windows (CMD / PowerShell):</p><pre class="aes-pre"><code>py -m pip install pycryptodome</code></pre><p>Linux / Kali (virtual environment):</p><pre class="aes-pre"><code>python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install pycryptodome</code></pre></article>
+      <article class="formula-card aes-card" data-searchable id="aes-ecb-decrypt"><h3>Decrypt AES-ECB — key + ciphertext</h3><p>Ganti placeholder hex dengan key dan ciphertext dari contoh yang diizinkan. Jika enkripsi tidak memakai PKCS#7, gunakan raw langsung dan jangan panggil unpad.</p><pre class="aes-pre"><code>from Crypto.Cipher import AES
+from Crypto.Util.Padding import unpad
+
+key = bytes.fromhex("...")  # 16, 24, atau 32 byte
+ct = bytes.fromhex("...")
+cipher = AES.new(key, AES.MODE_ECB)
+raw = cipher.decrypt(ct)
+plaintext = unpad(raw, AES.block_size)  # hanya jika memakai PKCS#7
+print(plaintext)</code></pre></article>
+      <article class="formula-card aes-card" data-searchable id="aes-cbc-decrypt"><h3>Decrypt AES-CBC — key + IV + ciphertext</h3><p>IV harus 16 byte. Jika skema memakai padding PKCS#7, hapus padding setelah dekripsi. Jika tidak, gunakan raw.</p><pre class="aes-pre"><code>from Crypto.Cipher import AES
+from Crypto.Util.Padding import unpad
+
+key = bytes.fromhex("...")
+iv = bytes.fromhex("...")  # tepat 16 byte
+ct = bytes.fromhex("...")
+cipher = AES.new(key, AES.MODE_CBC, iv=iv)
+raw = cipher.decrypt(ct)
+plaintext = unpad(raw, AES.block_size)  # hanya jika memakai PKCS#7
+print(plaintext)</code></pre><h3>Format IV digabung dengan ciphertext</h3><p>Jika format input memang didefinisikan sebagai IV 16 byte diikuti ciphertext, pisahkan seperti berikut:</p><pre class="aes-pre"><code>data = bytes.fromhex("...")
+iv = data[:16]
+ct = data[16:]</code></pre></article>
+      <article class="formula-card aes-card" data-searchable id="aes-gcm-decrypt"><h3>Decrypt AES-GCM — key + nonce + ciphertext + tag</h3><p>Gunakan decrypt_and_verify untuk memeriksa authentication tag sebelum menerima plaintext. Tag sebaiknya 16 byte; cocokan dengan panjang tag yang memang ditetapkan protokol. Jika enkripsi menggunakan AAD, panggil cipher.update(aad) sebelum decrypt_and_verify dengan AAD yang sama.</p><pre class="aes-pre"><code>from Crypto.Cipher import AES
+
+key = bytes.fromhex("...")
+nonce = bytes.fromhex("...")  # biasanya 12 byte
+ct = bytes.fromhex("...")
+tag = bytes.fromhex("...")
+cipher = AES.new(key, AES.MODE_GCM, nonce=nonce, mac_len=len(tag))
+# Jika enkripsi memakai AAD, panggil cipher.update(aad) di sini.
+plaintext = cipher.decrypt_and_verify(ct, tag)
+print(plaintext)</code></pre></article>
+      <article class="formula-card aes-card" data-searchable id="aes-roundtrip"><h3>Tes lokal — contoh enkripsi &amp; dekripsi tiga mode</h3><p>Contoh lengkap berikut membangkitkan parameter milik sendiri, mengenkripsi pesan latihan dan memeriksa bahwa setiap dekripsi menghasilkan pesan yang sama. Tidak memerlukan data dari sistem eksternal.</p><pre class="aes-pre"><code>from Crypto.Cipher import AES
+from Crypto.Util.Padding import pad, unpad
+from Crypto.Random import get_random_bytes
+
+key = get_random_bytes(16)
+message = b"CryptoSheet AES practice"
+
+# ECB: hanya demonstrasi lokal, bukan rekomendasi produksi.
+ecb_ct = AES.new(key, AES.MODE_ECB).encrypt(pad(message, 16))
+assert unpad(AES.new(key, AES.MODE_ECB).decrypt(ecb_ct), 16) == message
+
+# CBC: IV acak; aplikasi nyata memerlukan autentikasi tambahan.
+iv = get_random_bytes(16)
+cbc_ct = AES.new(key, AES.MODE_CBC, iv=iv).encrypt(pad(message, 16))
+assert unpad(AES.new(key, AES.MODE_CBC, iv=iv).decrypt(cbc_ct), 16) == message
+
+# GCM: nonce unik per key dan autentikasi bawaan.
+nonce = get_random_bytes(12)
+enc = AES.new(key, AES.MODE_GCM, nonce=nonce)
+gcm_ct, tag = enc.encrypt_and_digest(message)
+dec = AES.new(key, AES.MODE_GCM, nonce=nonce)
+assert dec.decrypt_and_verify(gcm_ct, tag) == message
+
+print("ECB, CBC, dan GCM: round-trip OK")</code></pre></article>
+      <article class="formula-card aes-card" data-searchable><h3>Validasi parameter — contoh key/IV yang salah</h3><p>Misalnya source code menggunakan os.urandom(20) untuk key dan os.urandom(12) untuk IV AES-CBC. Keduanya salah: key harus 16, 24, atau 32 byte; IV CBC selalu 16 byte.</p><pre class="aes-pre"><code>import os
+from Crypto.Cipher import AES
+from Crypto.Util.Padding import pad
+
+key = os.urandom(32)
+iv = os.urandom(16)
+plaintext = b"Final OlimpIT ARA"
+cipher = AES.new(key, AES.MODE_CBC, iv=iv)
+ciphertext = cipher.encrypt(pad(plaintext, AES.block_size))
+print(ciphertext.hex())</code></pre></article>
+      <article class="formula-card aes-card" data-searchable><h3>Format data: hex, Base64, string dan bytes</h3><pre class="aes-pre"><code>import base64
+
+# Hex ke bytes
+x = bytes.fromhex("41424344")
+# Base64 ke bytes
+y = base64.b64decode("QUJDRA==")
+# String ke bytes
+z = "ABCD".encode()
+# Bytes ke hex / teks
+print(x.hex())
+print(y.decode())
+print(len(z))</code></pre><p>Jangan keliru antara 32 karakter hex dan 32 byte: 32 karakter hex mewakili 16 byte. Gunakan bytes.fromhex hanya bila input benar-benar hex; untuk string literal gunakan encode.</p></article>
+      <article class="formula-card aes-card" data-searchable><h3>Troubleshooting error dekripsi</h3><div class="aes-table-wrap" tabindex="0" role="region" aria-label="Tabel Error"><table class="aes-table"><thead><tr><th scope="col">Error</th><th scope="col">Penyebab / pemeriksaan</th></tr></thead><tbody><tr><th scope="row">Incorrect AES key length</th><td>Panjang key setelah decoding bukan 16, 24, atau 32 byte.</td></tr><tr><th scope="row">Incorrect IV length</th><td>IV CBC tidak tepat 16 byte.</td></tr><tr><th scope="row">Data must be padded to 16 byte boundary</th><td>Panjang data bukan kelipatan block size untuk ECB/CBC.</td></tr><tr><th scope="row">Padding is incorrect</th><td>Periksa key, mode, ciphertext, IV dan apakah skema memakai PKCS#7. Padding valid bukan bukti autentikasi.</td></tr><tr><th scope="row">MAC check failed</th><td>Tag GCM tidak valid; periksa key, nonce, ciphertext, tag, dan AAD. Jangan menerima plaintext yang gagal verifikasi.</td></tr></tbody></table></div></article>
+      <article class="formula-card aes-card" data-searchable><h3>Istilah kelemahan yang sering dibahas</h3><div class="aes-table-wrap" tabindex="0" role="region" aria-label="Tabel Istilah"><table class="aes-table"><thead><tr><th scope="col">Istilah</th><th scope="col">Konsep / mitigasi</th></tr></thead><tbody><tr><th scope="row">Hardcoded key</th><td>Key tertulis di source; simpan rahasia secara terpisah.</td></tr><tr><th scope="row">Weak key / weak KDF</th><td>Entropi key rendah atau derivasi password yang buruk; gunakan CSPRNG atau KDF yang tepat.</td></tr><tr><th scope="row">ECB pattern leakage</th><td>Ciphertext dapat menampilkan pola plaintext; pilih mode AEAD.</td></tr><tr><th scope="row">CBC padding oracle</th><td>Perbedaan respons kesalahan padding berpotensi membocorkan informasi; gunakan AEAD dan penanganan kesalahan konsisten.</td></tr><tr><th scope="row">CBC bit flipping / malleability</th><td>CBC tanpa autentikasi tidak menjamin integritas; gunakan AEAD.</td></tr><tr><th scope="row">GCM nonce reuse</th><td>Nonce yang digunakan kembali pada key sama merusak jaminan keamanan; pastikan keunikan nonce.</td></tr></tbody></table></div><p>Istilah ini menjadi petunjuk untuk mengenali konsep risiko dalam soal teori atau latihan milik sendiri.</p></article>
+      <article class="formula-card aes-card" data-searchable><h3>Kata kunci soal OlimpIT — hafalan cepat</h3><div class="aes-table-wrap" tabindex="0" role="region" aria-label="Tabel Petunjuk"><table class="aes-table"><thead><tr><th scope="col">Petunjuk</th><th scope="col">Jawaban</th></tr></thead><tbody><tr><th scope="row">Blok plaintext identik → blok ciphertext identik</th><td>ECB</td></tr><tr><th scope="row">XOR dengan ciphertext sebelumnya</th><td>CBC</td></tr><tr><th scope="row">Chaining, IV 16 byte</th><td>CBC</td></tr><tr><th scope="row">Authentication tag, AEAD, Galois Field</th><td>GCM</td></tr><tr><th scope="row">Nonce 12 byte, tidak butuh padding</th><td>GCM</td></tr><tr><th scope="row">Tanpa IV atau nonce</th><td>ECB</td></tr><tr><th scope="row">Block size AES, seluruh varian</th><td>16 byte</td></tr><tr><th scope="row">Key AES yang valid</th><td>16, 24, 32 byte</td></tr><tr><th scope="row">Block size DES / key efektif</th><td>8 byte / 56 bit</td></tr></tbody></table></div><p><strong>ECB = independen · CBC = berantai · GCM = enkripsi + autentikasi.</strong></p></article>
+      </div>
+    </section>
     <section id="standards" class="no-search"><div class="section-heading"><div><h2>Standar & bacaan</h2><p>Rujukan resmi untuk desain dan validasi implementasi.</p></div></div><ul class="sources"><li><a href="https://www.rfc-editor.org/rfc/rfc8017">RFC 8017 · PKCS #1 v2.2</a><span>Skema RSA, representasi kunci, enkripsi, tanda tangan.</span></li><li><a href="https://csrc.nist.gov/pubs/sp/800/56/b/r2/final">NIST SP 800-56B Rev. 2</a><span>Pembentukan kunci pasangan berbasis RSA.</span></li><li><a href="https://csrc.nist.gov/pubs/fips/186-5/final">FIPS 186-5</a><span>Standar tanda tangan digital dan persyaratan RSA.</span></li></ul></section>
     <p id="no-results" class="empty" hidden>Tidak ada istilah yang cocok. Coba kata yang lebih pendek.</p>
     <footer>Referensi pembelajaran · bukan daftar lengkap semua riset atau panduan pengujian sistem pihak lain.</footer>
